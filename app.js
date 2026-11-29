@@ -276,7 +276,10 @@ if(page==='apply'){
       uid:u.uid,email:u.email,status:'new',created:FS.serverTimestamp()};
     // не больше 5 заявок с одного аккаунта: id = uid_1 ... uid_5, занятые слоты база отклоняет
     let ok=false;
-    for(let i=1;i<=5&&!ok;i++){try{await FS.setDoc(FS.doc(db,'applications',u.uid+'_'+i),data);ok=true}catch(err){}}
+    for(let i=1;i<=5&&!ok;i++){const r=FS.doc(db,'applications',u.uid+'_'+i);
+      // админу правила разрешают перезапись: сначала смотрим, не занято ли место (обычному автору чтение закрыто, ему занятое место отклоняет база)
+      try{if((await FS.getDoc(r)).exists())continue}catch(err){}
+      try{await FS.setDoc(r,data);ok=true}catch(err){}}
     if(ok){sfx('ok');stamp('Заявка отправлена!');f.reset();upd();dc.textContent='0 / 2000';lh.className='hint';lh.textContent='Только ссылка на карту с minecraft-inside.ru';f.hidden=true;done.hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
     else sfx('err'),msg('Не удалось отправить заявку. Возможно, ты уже подал максимум (5 заявок с одного аккаунта).');
     b.disabled=false;b.textContent='Отправить заявку';
