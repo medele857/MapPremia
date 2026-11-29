@@ -1,18 +1,18 @@
 import {ready,db,auth,FS,AU} from './fb.js?v=20';
 export const DEFAULT=[
- {id:'best',t:'Лучшая карта',d:'Главная номинация премии. Текст-заглушка.',c:'#b8f25b'},
- {id:'scary',t:'Самая страшная карта',d:'Текст-заглушка описания номинации.',c:'#ff6b5e'},
- {id:'story',t:'Лучшая сюжетная карта',d:'Текст-заглушка описания номинации.',c:'#5bc8ff'},
- {id:'sound',t:'Карта с лучшими звуками',d:'Текст-заглушка описания номинации.',c:'#ffc83d'},
- {id:'mode',t:'Лучший режим',d:'Текст-заглушка описания номинации.',c:'#ff7ac8'},
- {id:'multi',t:'Лучший мультиплеер режим',d:'Текст-заглушка описания номинации.',c:'#6c8cff'},
- {id:'collab',t:'Лучшая коллаба',d:'Текст-заглушка описания номинации.',c:'#ff9f43'},
- {id:'funny',t:'Самая смешная карта',d:'Текст-заглушка описания номинации.',c:'#ffe14d'},
- {id:'innovation',t:'Инновация года',d:'Текст-заглушка описания номинации.',c:'#34e0b4'},
- {id:'visuals',t:'Самые лучшие визуалы',d:'Текст-заглушка описания номинации.',c:'#e879f9'},
- {id:'mechanics',t:'Самые лучшие механики',d:'Текст-заглушка описания номинации.',c:'#4dd0e1'},
- {id:'modded',t:'Лучшая модовая карта',d:'Текст-заглушка описания номинации.',c:'#b08cff'},
- {id:'vanilla',t:'Лучшая ванильная карта',d:'Текст-заглушка описания номинации.',c:'#8fd16b'}
+ {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
+ {id:'scary',t:'Самая страшная карта',d:'Карта, от которой мурашки по коже. Атмосфера, звуки и моменты, после которых хочется включить свет.',c:'#ff6b5e'},
+ {id:'story',t:'Лучшая сюжетная карта',d:'Карта с историей, которую хочется дойти до конца: сюжет, персонажи и повороты, которые запоминаются.',c:'#5bc8ff'},
+ {id:'sound',t:'Карта с лучшими звуками',d:'Карта, которую приятно слушать: озвучка, музыка и звуки, которые работают на атмосферу. На карте должен быть хотя бы один уникальный звук.',c:'#ffc83d'},
+ {id:'mode',t:'Лучший режим',d:'Лучший игровой режим: понятные правила, азарт и желание сыграть ещё раз.',c:'#ff7ac8'},
+ {id:'multi',t:'Лучший мультиплеер режим',d:'Лучший режим для игры с друзьями: кооператив, командные и соревновательные схватки.',c:'#6c8cff'},
+ {id:'collab',t:'Лучшая коллаба',d:'Карта, сделанная командой авторов. Побеждает коллаба, где все части сошлись в одно целое.',c:'#ff9f43'},
+ {id:'funny',t:'Самая смешная карта',d:'Карта, на которой смеёшься в голос: юмор, неожиданные ситуации и шутки, которые хочется пересказывать.',c:'#ffe14d'},
+ {id:'innovation',t:'Инновация года',d:'Самая свежая идея года: то, чего в майнкрафте ещё не было или что раньше не получалось.',c:'#34e0b4'},
+ {id:'visuals',t:'Самые лучшие визуалы',d:'Карта, на которую приятно смотреть: постройки, текстуры, шейдеры, освещение и общий стиль.',c:'#e879f9'},
+ {id:'mechanics',t:'Самые лучшие механики',d:'Самые продуманные механики: команды, датапаки и системы, которые работают так, будто иначе и быть не могло.',c:'#4dd0e1'},
+ {id:'modded',t:'Лучшая модовая карта',d:'Лучшая карта с модами. Смотрим, как авторы используют моды, чтобы получилось что-то особенное.',c:'#b08cff'},
+ {id:'vanilla',t:'Лучшая ванильная карта',d:'Лучшая карта на чистом майнкрафте, без модов. Только то, что есть в игре, но выжатое по максимуму.',c:'#8fd16b'}
 ];
 export const ICONS={
  best:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFAklEQVR4AeyV+29URRTHvzP37m63ZbEWFH/BKCEkPFoqj5aHvBJEeRgCkpig0ZiICfoP+IOvxATjI8Ef/EUTgUgkmghpfCSCCQSELm3p0gIRUcDQ8mgKhd12777uvXM8M9e9pRqQWmMTw6SfO3Pnzjnne87MTiVGud0VcLcCI6pAvm8rKTdFIznHIxIwksBl25EJ2P8mik1Ly77+UR8K8NunD7uUfs6BZriR/ZMrwlihADFj93D9oHLN64bhGorJm0KTUAB1DU6GX28zyB+pJ6ICNLkfJoQZ3cYk/ERHNobjUEA48x8PQgH9h5tRTE66o0yKByZRbMZmiMg4Q2zOq0h/Iu7MlmMcb/JQbqGAysaV5bm/7VV0LEAZQGUD2MK1Yvy8s7+ZKwbXhgJE9WRjTSfqb5mJu3886b2P1b7Eex8x68uPmvXvwN03jq5us29p751YQtnT3fDSbtkMgwJ+3o5I9UR4fZdxfe9ft8I5NIXshd8hOu15kF+E6G8GnPPGkUAausm5r6Fm3fvIfBEfIuLs1jjdOLOeZDSOKvgo5PXqgFAA4g+YGWv2W0hEs3AP3D/ESSwSB4mxEFxqUTgBRMeAX4DcBdClfdAiNL7yUGHbKLfeT2166LHFSLgOUEojW1SQUpU/D1YA+R4OEOixGnZB4+cPkp9LksrtJVm7BeR8z1m3GeOOJ3bgx8d3Gr5e1QLVfcDM2zILsewN+GdXk39+A41fvAK60bXjoCunUREViEb1TIAMuuApVOGPAWcgbAgRZwAhq/iwXYDJHEHLeRIlHmoq9A8gwq569nE19sLubWI7CQHOlKtBN7hilgWQj6JLKHmCLYM/GXTB0xP84UoT4P1kEPAg2DmV2IETZL5/znYkl+3A/ORBLNnzmaGutho7lh7Cx48mIewIhMV4/aASV7WrlX8wjsHPlBCPWIgvmBcE5OcQAZKz1gcMTiuXmg1LHeykg8dBcF4P9oEbPgv98BWIz7caIhUxRCQhakPnDOJzoHyPX3wIwWs5czCup7gjSI6jfWmGCNATN0POkSHBb/72b41DAd6FAbjJw/BbD6Fvz86A3bugOpugTn4Ddepb+KmvcJUEruYJvx08i3TbrwZZHIDeqggfrlJbM/pbjsJpb4Hf0YZsZw8utuQM544pXOwSJk45gVBAicuqyXsS91Qpw72VAoII5OVBbo73V+DFbWPwzEc1SJ1x0NSZMXzZ7mDDuxY2bLHgsp+y8z/3iZhCFHwIb1pjBHipR6hqVh2qGhqQmL8I1px5BtnQCEycCvlgXUDdRliznoY9ey1Wvx3Fc+9VGF7+IILY/HWoWLAGiUVrMHbxWiSWPAV7wUr2OQUTFlYaJjZGcd/DEm5BQcfUAo0AcIYayVlS9oqeD5Ax04vqWoiauXwPdEPlL3F/EfHGBkTmLjeounpQ/jJfNPz/YaALyJyHutQO6vkFlOW5LF+9TKGfD6GSSIwR0PG0cyOArvFtxqjeM6C+c+woG+D26zWg6ykgfYzn+tgww9sywPMub0uvQTsTxDed4vXFa4DG4USyPXxTZvhdGYQivogV0nyGdEx2AiMgsiovNPbKgrBXecKadTJgZkpYM5LCqjsm5LRmYU07KqypzUJOTfJ7i7CmtwbUn+I1nUJOTwnZ2MV0C2u5wwwI+8m8qHrWC3jBF9WbPDFhM5l4oQA9GC1MBUYruI77/xegs7wdvwMAAP//347DqAAAAAZJREFUAwDuQEZfra90QwAAAABJRU5ErkJggg==',
@@ -206,7 +206,7 @@ if(page==='nomination'){
       return st==='paused'?'<button class="btn ghost" disabled>Пауза</button>':''};
     const arr=cnt?[...list].sort((x,y)=>(cnt[y.id]||0)-(cnt[x.id]||0)):list;
     $('#grid').innerHTML=arr.length?arr.map(e=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top;return `<div class="card${win?' win':''}" id="e-${hid(e.id)}"><a class="img" href="${safeUrl(e.link)}" target="_blank" rel="noopener">${imgOk(e.img)?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</a><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<a class="btn ghost" href="${safeUrl(e.link)}" target="_blank" rel="noopener">Minecraft Inside</a><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
-     :'<p class="text">Участников пока нет. Текст-заглушка.</p>';
+     :'<p class="text">Участников пока нет.</p>';
     const hl=location.hash.startsWith('#e-')&&document.getElementById(location.hash.slice(1));if(hl){hl.classList.add('hl');if(first)hl.scrollIntoView({block:'center'})}
     first=false;
   };
