@@ -145,6 +145,13 @@ if(ready)try{FS.getDoc(FS.doc(db,'settings','site')).then(s=>{const b=s.exists()
 document.body.insertAdjacentHTML('beforeend',`<footer><div class="fcon"><span>Связь с организаторами:</span><a href="https://t.me/mdlstudio" target="_blank" rel="noopener noreferrer">Telegram · mdlstudio</a><a href="https://t.me/qwer_team" target="_blank" rel="noopener noreferrer">Telegram · qwer_team</a></div>МапПремия · Премия лучших майнкрафт карт · При поддержке КрайКарт · <a href="admin.html">Управление</a></footer><div id="timer"><i></i><b id="tl">Этап 1 · Отбор карт</b></div>`);
 if(ready)try{FS.getDoc(FS.doc(db,'settings','stage')).then(d=>{const v=d.exists()?d.data():null;if(!v)return;const n=Math.min(9,Math.max(1,parseInt(v.n)||1)),nm=String(v.name||'').slice(0,60)||(STAGES.find(x=>x[0]===n)||[])[1]||'';$('#tl').textContent='Этап '+n+(nm?' · '+nm:'')}).catch(()=>{})}catch(e){}
 
+if(ready&&page!=='admin'){
+  let sid='';try{sid=sessionStorage.getItem('mp-sid')||''}catch(e){}
+  if(!/^[a-z0-9]{16}$/.test(sid)){sid=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>(b%36).toString(36)).join('');try{sessionStorage.setItem('mp-sid',sid)}catch(e){}}
+  let last=0;
+  const ping=()=>{if(document.hidden||Date.now()-last<30000)return;last=Date.now();FS.setDoc(FS.doc(db,'presence',sid),{t:FS.serverTimestamp(),p:String(page||'').slice(0,20)}).catch(()=>{})};
+  ping();setInterval(ping,120000);document.addEventListener('visibilitychange',ping);
+}
 if(page==='replays'){
   const box=$('#rep');
   const open=r=>{const m=document.createElement('div');m.className='mdl rm';m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true"><div class="rframe"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.vid)}?autoplay=1&rel=0" title="${esc(r.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><b>${esc(r.title)}</b><div class="bar"><a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(r.vid)}" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a><button class="btn" type="button" id="rx">Закрыть</button></div></div>`;document.body.appendChild(m);const x=()=>{m.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')x()};document.addEventListener('keydown',kd);m.querySelector('#rx').onclick=x;m.onclick=e=>{if(e.target===m)x()}};
