@@ -4,13 +4,9 @@ import {ready,db,auth,FS,AU} from './fb.js?v=20';
 import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES} from './app.js?v=20';
 const $=s=>document.querySelector(s),box=$('#box'),LBL={new:'Новая',approved:'Одобрена',rejected:'Отклонена'};
 const col=n=>FS.collection(db,n),ref=(n,i)=>FS.doc(db,n,i);
-
 const shrink=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,600/im.naturalWidth),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.75))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
-
 const shrinkIcon=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const nw=im.naturalWidth,nh=im.naturalHeight,small=nw<=64,k=small?1:Math.min(1,192/Math.max(nw,nh)),w=Math.max(1,Math.round(nw*k)),h=Math.max(1,Math.round(nh*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=!small;x.drawImage(im,0,0,w,h);res(small?c.toDataURL('image/png'):c.toDataURL('image/webp',.85))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
-
 const shrinkCover=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{let W=Math.min(800,im.naturalWidth);for(let t=0;t<6;t++){const k=W/im.naturalWidth,c=document.createElement('canvas');c.width=W;c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',Math.max(.5,.78-t*.05));if(d.length<200000)return res(d);W=Math.round(W*.85)}rej(new Error('big'))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
-
 const pickImage=(title,pre,icon)=>new Promise(done=>{const sh=icon==='cover'?shrinkCover:icon?shrinkIcon:shrink;
   const m=document.createElement('div');m.className='mdl';
   m.innerHTML='<div class="acard"><b>Превью для «'+esc(title)+'»</b><p><input type="file" id="pf" accept="image/*"></p><p><input id="pu" placeholder="или ссылка на картинку" value="'+esc(pre||'')+'"></p><p id="pm"></p><div class="bar"><button class="btn" id="po">Сохранить</button><button class="btn ghost" id="pn">'+(icon?(icon==='cover'?'Стандартный фон':'Стандартная'):'Без превью')+'</button><button class="btn ghost" id="pc">Отмена</button></div></div>';
@@ -49,7 +45,6 @@ async function apps(){
     const data={};s.docs.forEach(d=>data[d.id]=d.data());
     el.innerHTML=s.docs.length?s.docs.map(d=>{const a=d.data();return '<div class="acard"><span class="st '+esc(a.status)+'">'+esc(LBL[a.status]||a.status)+'</span><b>'+esc(a.name)+'</b> — '+esc(a.author)+
       '<p>Версия: '+esc(a.version)+' · Выход: '+esc(a.date)+' · Контакты: '+esc(a.contact)+'</p><p>Номинации: '+esc((a.noms||[]).map(i=>nm[i]||i).join(', '))+'</p><p><a href="'+(/^https?:\/\//i.test(a.link)?esc(a.link):'#')+'" target="_blank" rel="noopener">Ссылка на карту</a></p><p>'+esc(a.desc)+'</p><p>'+esc(a.media)+'</p><div class="bar"><button class="btn" data-id="'+d.id+'" data-a="ok">Одобрить</button><button class="btn ghost" data-id="'+d.id+'" data-a="no">Отклонить</button>'+(a.status==='approved'?'<button class="btn ghost" data-id="'+d.id+'" data-a="img">Сменить превью</button>':'')+(a.status==='rejected'?'<button class="btn ghost" data-id="'+d.id+'" data-a="del">Удалить из базы</button>':'')+'</div></div>'}).join(''):'<p class="text">Заявок пока нет.</p>';
-
     const rej=s.docs.filter(d=>d.data().status==='rejected');
     if(rej.length){el.insertAdjacentHTML('afterbegin','<div class="acard"><b>Отклонённых заявок: '+rej.length+'</b><p>Они занимают места в лимите авторов. После удаления автор снова сможет подать заявку.</p><div class="bar"><button class="btn" id="delall">Удалить все отклонённые</button></div></div>');
       $('#delall').onclick=async function(){if(!confirm('Удалить все отклонённые заявки ('+rej.length+') из базы? Это нельзя отменить.'))return;this.disabled=true;this.textContent='Удаляю…';let bad=0;for(const d of rej){try{await FS.deleteDoc(ref('applications',d.id))}catch(err){bad++}}if(bad)alert('Не удалось удалить: '+bad);apps()}}
@@ -64,7 +59,6 @@ async function apps(){
       }
       if(b.dataset.a==='ok'){let img='';b.textContent='Ищу превью…';
         try{const r=await fetch('https://api.microlink.io/?url='+encodeURIComponent(a.link));const j=await r.json();img=(j&&j.data&&j.data.image&&j.data.image.url)||''}catch(err){}
-      
         let ok=false;if(/^https?:\/\//i.test(img)){try{img=await shrink(img);ok=true}catch(err){}}
         if(!ok){img=await pickImage(a.name,img);if(img===null)img=''}
         if(!/^(https?:\/\/|data:image\/)/i.test(img))img='';
@@ -125,9 +119,7 @@ async function vote(){
     });
   }catch(e){denied()}
 }
-
 const shrinkBg=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{let W=Math.min(1920,im.naturalWidth);for(let t=0;t<6;t++){const k=W/im.naturalWidth,c=document.createElement('canvas');c.width=W;c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',Math.max(.5,.8-t*.06));if(d.length<800000)return res(d);W=Math.round(W*.8)}rej(new Error('big'))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=URL.createObjectURL(f)});
-
 
 async function ytTitle(url){
   for(const u of ['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){

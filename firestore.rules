@@ -10,20 +10,16 @@ service cloud.firestore {
     function votingOpen() {
       return get(/databases/$(database)/documents/settings/voting).data.status == 'open';
     }
-    // строка нужной длины
     function str(v, min, max) {
       return v is string && v.size() >= min && v.size() <= max;
     }
 
-    // публичное чтение, запись только админом
     match /nominations/{id} { allow read: if true; allow write: if isAdmin(); }
     match /entries/{id}     { allow read: if true; allow write: if isAdmin(); }
     match /settings/{id}    { allow read: if true; allow write: if isAdmin(); }
     match /results/{id}     { allow read: if true; allow write: if isAdmin(); }
     match /replays/{id}     { allow read: if true; allow write: if isAdmin(); }
 
-    // заявки: создать может любой вошедший, не больше 5 слотов (uid_1 ... uid_5), не больше 5 номинаций,
-    // только известные поля с ограничением длины, ссылка только на minecraft-inside.ru
     match /applications/{id} {
       allow read, update, delete: if isAdmin();
       allow create: if request.auth != null
@@ -48,8 +44,6 @@ service cloud.firestore {
         && request.resource.data.noms.size() <= 5;
     }
 
-    // голоса: id = uid_номинация, поэтому один голос на номинацию; свой голос можно сменить, пока голосование открыто,
-    // удалять может только админ
     match /votes/{id} {
       allow read: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
       allow delete: if isAdmin();

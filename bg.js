@@ -1,4 +1,3 @@
-// Фон главной: экран из 4 частей, превью карт плавно меняются каждые 5 секунд
 import {BG} from './bg-config.js';
 if(BG.length>=5){
   const wall=document.createElement('div');
@@ -18,7 +17,7 @@ if(BG.length>=5){
     im.src=url;
   }
   wall.querySelectorAll('.bgc').forEach((c,i)=>{
-    c._i=0; // части меняются по очереди, со сдвигом 1,25 с, каждая раз в 5 с
+    c._i=0;
     setTimeout(()=>{swap(c);setInterval(()=>swap(c),5000)},i*1250);
   });
 }

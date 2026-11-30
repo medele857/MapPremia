@@ -48,17 +48,14 @@ async function getEntries(){
 const $=s=>document.querySelector(s);
 const page=document.body.dataset.page;
 const hid=s=>{let x=0;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x.toString(36)};
-// звуки: синтезируются в браузере (WebAudio), файлов не нужно
 let snd=true;try{snd=localStorage.getItem('mp-snd')!=='0'}catch(e){}
 let AC=null;
 const SFX={click:[[260,.05,'square',0],[180,.06,'square',.05]],tick:[[880,.025,'square',0]],pop:[[600,.05,'triangle',0],[900,.08,'triangle',.05]],ok:[[523,.1,'triangle',0],[659,.1,'triangle',.1],[784,.1,'triangle',.2],[1047,.25,'triangle',.3]],err:[[120,.25,'sawtooth',0]]};
 function synth(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime;for(const [f,d,w,s] of SFX[k]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(k==='tick'?.02:.07,t0+s);g.gain.exponentialRampToValueAtTime(.0001,t0+s+d);o.connect(g);g.connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.02)}}catch(e){}}
-// если в папке sounds/ лежат click.ogg, tick.ogg, pop.ogg, ok.ogg, err.ogg, играют они; чего нет, то синтезируется
 const AUD={};
 for(const k of Object.keys(SFX)){try{const a=new Audio('sounds/'+k+'.ogg');a.preload='auto';a.addEventListener('error',()=>{AUD[k]=false});a.addEventListener('canplaythrough',()=>{AUD[k]=a},{once:true});a.load()}catch(e){AUD[k]=false}}
 export function sfx(k){if(!snd)return;const a=AUD[k];if(a){try{const c=a.cloneNode();c.volume=k==='tick'?.3:.7;const p=c.play();if(p&&p.catch)p.catch(()=>synth(k));return}catch(e){}}synth(k)}
 
-// масштаб сайта
 let sc=100;try{sc=+localStorage.getItem('mlay-scale')||100}catch(e){}
 function setScale(v){sc=Math.min(130,Math.max(80,v));document.documentElement.style.fontSize=sc+'%';
   const l=$('#sv');if(l)l.textContent=sc+'%';try{localStorage.setItem('mlay-scale',sc)}catch(e){}}
@@ -74,10 +71,8 @@ sb.onclick=()=>{snd=!snd;try{localStorage.setItem('mp-snd',snd?'1':'0')}catch(e)
 let lastH=null;
 document.addEventListener('click',e=>{const t=e.target.closest('a,button,label');if(t&&t.id!=='snd')sfx(t.classList.contains('sh')?'pop':'click')},true);
 document.addEventListener('mouseover',e=>{const t=e.target.closest('.nom,.card,nav a,.btn');if(t&&t!==lastH)sfx('tick');lastH=t});
-// пиксельные эффекты: взрыв частиц и штамп по центру
 const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PXC=['#ffc83d','#fff3b0','#ffe14d','#d9921a','#ffffff'];
-// частицы на одном canvas: быстро, с физикой, квадраты по сетке 2px
 let cv,cx,parts=[],raf=0,lastT=0;const MAXP=matchMedia('(max-width:700px)').matches?160:400;
 const MOB=matchMedia('(max-width:700px)').matches;
 const dpr=Math.min(devicePixelRatio||1,MOB?1.5:2);
@@ -91,7 +86,7 @@ const loop=t=>{
   for(const p of parts){
     p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
     const k=p.life/p.max;
-    if(k<.35&&((p.life*24|0)&1))continue; // мигание перед исчезновением
+    if(k<.35&&((p.life*24|0)&1))continue;
     cx.fillStyle=p.c;cx.fillRect(snap(p.x),snap(p.y),p.s,p.s);
   }
   raf=parts.length?requestAnimationFrame(loop):0;
@@ -107,7 +102,6 @@ const burst=(x,y,n=16,spread=90)=>{
     add({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spread*1.2,g:900,s:[4,6,8][Math.random()*3|0],c:pick(),life:l,max:l});
   }
 };
-// кольцо из квадратиков при нажатии
 const ring=(x,y,n=14,r=10,v=200)=>{
   if(REDUCE)return;ensureCv();if(MOB)n=10;
   for(let i=0;i<n;i++){
@@ -115,7 +109,6 @@ const ring=(x,y,n=14,r=10,v=200)=>{
     add({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:0,s:4,c:pick(),life:l,max:l});
   }
 };
-// мелкие кубики на штампе: вылетают из случайных мест экрана к центру штампа
 const confetti=(n=46)=>{
   if(REDUCE)return;ensureCv();if(MOB)n=Math.ceil(n*.5);
   const cxm=innerWidth/2,cym=innerHeight*.42;
@@ -130,9 +123,7 @@ const stamp=text=>{
   document.body.appendChild(d);setTimeout(()=>d.remove(),1500);
   burst(innerWidth/2,innerHeight*.42,26,110);confetti(46);
 };
-// нажатие на кнопки и плитки: небольшой взрыв и кольцо
 document.addEventListener('click',e=>{const b=e.target.closest('.btn,.pager button,.ncard');if(b&&!b.disabled){burst(e.clientX,e.clientY,8,40);ring(e.clientX,e.clientY)}});
-// золотые искры на фоне
 if(!REDUCE){
   const em=document.createElement('div');em.className='embers';em.setAttribute('aria-hidden','true');
   em.innerHTML=Array.from({length:innerWidth>800?18:6},()=>{const z=[4,6,8][Math.random()*3|0];return `<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*14}s;--dx:${Math.round(Math.random()*80-40)}px;background:${PXC[Math.random()*3|0]}"></i>`}).join('');
@@ -150,10 +141,8 @@ const ask=(title,text,ok='Да',no='Отмена')=>new Promise(done=>{
   m.querySelector('#ay').focus();
 });
 const toast=m=>{let t=$('#toast');if(!t){document.body.insertAdjacentHTML('beforeend','<div id="toast" role="status"></div>');t=$('#toast')}t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
-// свой фон сайта: картинку выбирает админ (settings/site.bg), хранится прямо в базе
 if(ready)try{FS.getDoc(FS.doc(db,'settings','site')).then(s=>{const b=s.exists()&&s.data().bg;if(typeof b==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(b)){let e=document.querySelector('.sitebg');if(!e){e=document.createElement('div');e.className='sitebg';document.body.prepend(e)}e.style.backgroundImage='linear-gradient(#150d25aa,#150d25aa),url("'+b+'")'}}).catch(()=>{})}catch(e){}
 document.body.insertAdjacentHTML('beforeend',`<footer><div class="fcon"><span>Связь с организаторами:</span><a href="https://t.me/mdlstudio" target="_blank" rel="noopener noreferrer">Telegram · mdlstudio</a><a href="https://t.me/qwer_team" target="_blank" rel="noopener noreferrer">Telegram · qwer_team</a></div>МапПремия · Премия лучших майнкрафт карт · При поддержке КрайКарт · <a href="admin.html">Управление</a></footer><div id="timer"><i></i><b id="tl">Этап 1 · Отбор карт</b></div>`);
-// текущий этап премии: админ задаёт в settings/stage {n, name}
 if(ready)try{FS.getDoc(FS.doc(db,'settings','stage')).then(d=>{const v=d.exists()?d.data():null;if(!v)return;const n=Math.min(9,Math.max(1,parseInt(v.n)||1)),nm=String(v.name||'').slice(0,60)||(STAGES.find(x=>x[0]===n)||[])[1]||'';$('#tl').textContent='Этап '+n+(nm?' · '+nm:'')}).catch(()=>{})}catch(e){}
 
 if(page==='replays'){
@@ -169,7 +158,6 @@ if(page==='nominations'){
   const perNow=()=>innerWidth>800?3:innerWidth>520?2:1;
   const tile=n=>{const ic=iconOf(n);const cv=imgOk(n.bgimg);return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="go">→</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3><small>${ent.filter(e=>(e.noms||[]).includes(n.id)).length} участников</small></a>`};
   let cur=noms0,lastPer=perNow(),io;
-  // номинации листаются «страницами»: по три в ряд, следующие три ниже
   const draw=noms=>{
     cur=noms;const per=perNow(),pages=[];
     for(let i=0;i<noms.length;i+=per)pages.push(noms.slice(i,i+per));
@@ -182,7 +170,6 @@ if(page==='nominations'){
   $('#pager').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sfx('click');+b.dataset.i?document.getElementById('pg'+(+b.dataset.i+1)).scrollIntoView({behavior:'smooth'}):scrollTo({top:0,behavior:'smooth'})}});
   addEventListener('resize',()=>{const p=perNow();if(p!==lastPer){lastPer=p;draw(cur)}});
   draw(noms0);
-  // картинки и названия обновляются на странице сразу, как только их меняют в админке
   if(ready)try{FS.onSnapshot(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')),sn=>{const l=sn.docs.map(d=>({id:d.id,...d.data()}));if(l.length)draw(l)},()=>{})}catch(e){}
 }
 if(page==='nomination'){
@@ -194,7 +181,6 @@ if(page==='nomination'){
   $('#nhead').innerHTML=`<div class="nbox">${ic?`<img class="nico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p></div></div>`;
   const list=ent.filter(e=>(e.noms||[]).includes(n.id));
   $('#grid').insertAdjacentHTML('beforebegin','<div id="vbar" class="vbar"></div>');
-  // голосование: idle (не начато), open, paused, closed; один голос на номинацию
   let st='idle',my=null,u=null,res=null,first=true;
   const MSG={idle:'Голосование ещё не началось.',open:'Голосование идёт. В каждой номинации у тебя один голос, пока голосование идёт, его можно изменить.',paused:'Голосование приостановлено. Скоро продолжим.',closed:'Голосование завершено.'};
   const draw=()=>{
@@ -250,7 +236,6 @@ if(page==='apply'){
     $('#ncount').textContent='выбрано: '+k+' из '+MAXN;
     bs.forEach(x=>{x.disabled=!x.checked&&k>=MAXN;x.closest('.ncard').classList.toggle('dis',x.disabled)})};
   form.addEventListener('change',e=>{if(e.target.name==='noms')upd()});upd();
-  // подсказка под полем ссылки
   const lh=$('#lh'),li=form.elements.link;
   const okHost=v=>{try{return /(^|\.)minecraft-inside\.ru$/.test(new URL(v).hostname)}catch(e){return false}};
   li.addEventListener('input',()=>{const v=li.value.trim();
@@ -274,10 +259,8 @@ if(page==='apply'){
     const data={name:g('name',200),author:g('author',200),version:g('version',50),link:g('link',500),date:g('date',20),
       noms:fd.getAll('noms').slice(0,5),media:g('media',2000),desc:g('desc',2000),contact:g('contact',200),
       uid:u.uid,email:u.email,status:'new',created:FS.serverTimestamp()};
-    // не больше 5 заявок с одного аккаунта: id = uid_1 ... uid_5, занятые слоты база отклоняет
     let ok=false;
     for(let i=1;i<=5&&!ok;i++){const r=FS.doc(db,'applications',u.uid+'_'+i);
-      // админу правила разрешают перезапись: сначала смотрим, не занято ли место (обычному автору чтение закрыто, ему занятое место отклоняет база)
       try{if((await FS.getDoc(r)).exists())continue}catch(err){}
       try{await FS.setDoc(r,data);ok=true}catch(err){}}
     if(ok){sfx('ok');stamp('Заявка отправлена!');f.reset();upd();dc.textContent='0 / 2000';lh.className='hint';lh.textContent='Только ссылка на карту с minecraft-inside.ru';f.hidden=true;done.hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
@@ -301,7 +284,6 @@ if(page==='home'){
   document.querySelectorAll('[data-v]').forEach(e=>io.observe(e));
 }
 
-// блоки появляются «пикселями», когда попадают на экран
 if(!REDUCE){
   const rio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){rio.unobserve(x.target);x.target.classList.add('rv-in')}}),{threshold:.12});
   document.querySelectorAll('.npage,.card,.panel,.stats>div,.ahero').forEach((el,i)=>{el.classList.add('rv');el.style.setProperty('--rd',(i%6)*60+'ms');rio.observe(el)});
