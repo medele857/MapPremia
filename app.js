@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=40';
+import {ready,db,auth,FS,AU} from './fb.js?v=52';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
  {id:'scary',t:'Самая страшная карта',d:'Карта, от которой мурашки по коже. Атмосфера, звуки и моменты, после которых хочется включить свет.',c:'#ff6b5e'},
@@ -6,7 +6,6 @@ export const DEFAULT=[
  {id:'sound',t:'Карта с лучшей музыкой и звуками',d:'Карта, которую приятно слушать: озвучка, музыка и звуки, которые работают на атмосферу. На карте должен быть хотя бы один уникальный звук.',c:'#ffc83d'},
  {id:'mode',t:'Лучший режим',d:'Лучший игровой режим: понятные правила, азарт и желание сыграть ещё раз.',c:'#ff7ac8'},
  {id:'multi',t:'Лучший мультиплеер режим',d:'Лучший режим для игры с друзьями: кооператив, командные и соревновательные схватки.',c:'#6c8cff'},
- {id:'collab',t:'Лучшая коллаба',d:'Карта, сделанная командой авторов. Побеждает коллаба, где все части сошлись в одно целое.',c:'#ff9f43'},
  {id:'funny',t:'Самая смешная карта',d:'Карта, на которой смеёшься в голос: юмор, неожиданные ситуации и шутки, которые хочется пересказывать.',c:'#ffe14d'},
  {id:'innovation',t:'Инновация года',d:'Самая свежая идея года: то, чего в майнкрафте ещё не было или что раньше не получалось.',c:'#34e0b4'},
  {id:'visuals',t:'Самые лучшие визуалы',d:'Карта, на которую приятно смотреть: постройки, текстуры, шейдеры, освещение и общий стиль.',c:'#e879f9'},
@@ -14,6 +13,7 @@ export const DEFAULT=[
  {id:'modded',t:'Лучшая модовая карта',d:'Лучшая карта с модами. Смотрим, как авторы используют моды, чтобы получилось что-то особенное.',c:'#b08cff'},
  {id:'vanilla',t:'Лучшая ванильная карта',d:'Лучшая карта на чистом майнкрафте, без модов. Только то, что есть в игре, но выжатое по максимуму.',c:'#8fd16b'}
 ];
+export const HIDDEN_NOMS=new Set(['collab']);
 export const ICONS={
  best:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFAklEQVR4AeyV+29URRTHvzP37m63ZbEWFH/BKCEkPFoqj5aHvBJEeRgCkpig0ZiICfoP+IOvxATjI8Ef/EUTgUgkmghpfCSCCQSELm3p0gIRUcDQ8mgKhd12777uvXM8M9e9pRqQWmMTw6SfO3Pnzjnne87MTiVGud0VcLcCI6pAvm8rKTdFIznHIxIwksBl25EJ2P8mik1Ly77+UR8K8NunD7uUfs6BZriR/ZMrwlihADFj93D9oHLN64bhGorJm0KTUAB1DU6GX28zyB+pJ6ICNLkfJoQZ3cYk/ERHNobjUEA48x8PQgH9h5tRTE66o0yKByZRbMZmiMg4Q2zOq0h/Iu7MlmMcb/JQbqGAysaV5bm/7VV0LEAZQGUD2MK1Yvy8s7+ZKwbXhgJE9WRjTSfqb5mJu3886b2P1b7Eex8x68uPmvXvwN03jq5us29p751YQtnT3fDSbtkMgwJ+3o5I9UR4fZdxfe9ft8I5NIXshd8hOu15kF+E6G8GnPPGkUAausm5r6Fm3fvIfBEfIuLs1jjdOLOeZDSOKvgo5PXqgFAA4g+YGWv2W0hEs3AP3D/ESSwSB4mxEFxqUTgBRMeAX4DcBdClfdAiNL7yUGHbKLfeT2166LHFSLgOUEojW1SQUpU/D1YA+R4OEOixGnZB4+cPkp9LksrtJVm7BeR8z1m3GeOOJ3bgx8d3Gr5e1QLVfcDM2zILsewN+GdXk39+A41fvAK60bXjoCunUREViEb1TIAMuuApVOGPAWcgbAgRZwAhq/iwXYDJHEHLeRIlHmoq9A8gwq569nE19sLubWI7CQHOlKtBN7hilgWQj6JLKHmCLYM/GXTB0xP84UoT4P1kEPAg2DmV2IETZL5/znYkl+3A/ORBLNnzmaGutho7lh7Cx48mIewIhMV4/aASV7WrlX8wjsHPlBCPWIgvmBcE5OcQAZKz1gcMTiuXmg1LHeykg8dBcF4P9oEbPgv98BWIz7caIhUxRCQhakPnDOJzoHyPX3wIwWs5czCup7gjSI6jfWmGCNATN0POkSHBb/72b41DAd6FAbjJw/BbD6Fvz86A3bugOpugTn4Ddepb+KmvcJUEruYJvx08i3TbrwZZHIDeqggfrlJbM/pbjsJpb4Hf0YZsZw8utuQM544pXOwSJk45gVBAicuqyXsS91Qpw72VAoII5OVBbo73V+DFbWPwzEc1SJ1x0NSZMXzZ7mDDuxY2bLHgsp+y8z/3iZhCFHwIb1pjBHipR6hqVh2qGhqQmL8I1px5BtnQCEycCvlgXUDdRliznoY9ey1Wvx3Fc+9VGF7+IILY/HWoWLAGiUVrMHbxWiSWPAV7wUr2OQUTFlYaJjZGcd/DEm5BQcfUAo0AcIYayVlS9oqeD5Ax04vqWoiauXwPdEPlL3F/EfHGBkTmLjeounpQ/jJfNPz/YaALyJyHutQO6vkFlOW5LF+9TKGfD6GSSIwR0PG0cyOArvFtxqjeM6C+c+woG+D26zWg6ykgfYzn+tgww9sywPMub0uvQTsTxDed4vXFa4DG4USyPXxTZvhdGYQivogV0nyGdEx2AiMgsiovNPbKgrBXecKadTJgZkpYM5LCqjsm5LRmYU07KqypzUJOTfJ7i7CmtwbUn+I1nUJOTwnZ2MV0C2u5wwwI+8m8qHrWC3jBF9WbPDFhM5l4oQA9GC1MBUYruI77/xegs7wdvwMAAP//347DqAAAAAZJREFUAwDuQEZfra90QwAAAABJRU5ErkJggg==',
  scary:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACpElEQVR4AezXS0iUURjG8fecQdQISiVKgrRMc5MZZVlhtXBrhGJXKIWgTbSJyC6LaBEEQi1CuywywbAMQyJII4KILMXsAtNCcKgQEjQno0mlvtP8g5H8DjYzDp9BJPNjOGfe83zPGd2oJbEfldhxkUQLmL9dINHnJ/wN/EMFLpanGEx3pebqOQY/nhaYP2EG0+XwDEQ+T/SPMJIz4/fJAodaxxRoh0hi075Ug8oD2QLJyTG/FDU6Eqbz18jvmAFnEMkhEzwDkf3JApGN2X63CjzxTwhenJpnsOvgUsG3wIjBozP3DUzXXoWX52868F+94yDoH3LAGZABMuG+oFXAPeD12irQ88ER5K9OE8iKQoPUsgrB1qpchfbGgMG9xxOC5ragIL1so0AX7nRABsiE+0JWAfeA12urQN9XUdh97J2gv7HD4NnZJgPf8vWCLZvnC6p3pAlKNyQJWk90CELtDQIyQCbcF7IKuAe8XlsF6stTDW5dyBaUHxnSqKod0RgbDSok5yxQyMiaK1h3eLtGzfWQRnFFQEAGyIT7QlYB94DXa6vA3d5xgS9viSAr3AD+dOWgYFmL4HtmnoJZuVaDPbzNTHHAGZABMhGOm/KyCkz5dBYWVoHhkBE0ne4WXK5fJNCdJYLX/ZWColUtDvaUtjpgD76HRYLwGQ0yQCbcd7IKuAe8XlsFng8ahf03QgrbTg4KLh3t0kgKvHLQeWWx4HZbsSDFBB3U1XRrcAZkgEy4L2QVcA94vY5aoGfYKBTmJQuG+kY1Pg2Ma8jCXI3BB280mAFnEO0CUQtEC0j085gLbDr3WeF43UfB+4FxB+EC/G9g2AMzCO/H9Iq5QExpMxiKu8C1XlEoqf3igy+jQYM9xNsh7gLxPiDa/P8Cnn8D0X4FPwEAAP//qJc4tQAAAAZJREFUAwBRz7VQrfnZ3QAAAABJRU5ErkJggg==',
@@ -21,7 +21,6 @@ export const ICONS={
  sound:'data:image/png;base64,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',
  mode:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEQklEQVR4AexUXWwUZRQ9M91tt7Br61pU1laJEoNEJGpEUk01vhDQF+UBMFEhUR81MUZNfPONRBuMJgZf9EUhVmyCUlQgYfnrFihdIJTyX9plaSnd7rbb3ZkuM8Oc236TbguBQgiEdJLz/Z97ztzvzui4y8+0gekMTGfg3s2ANRJ1BIW446TWCG72l2G5HIK87G8RZ+OaGc71uNfMAMl69lcQ2P8uzKMx4XOdQa29853z60LOibVhgRF9Rgwqw/rQ9yCGt/6HCwkDCxcEcD0T1zRAsn28BYTV2w49k5Ax1xn09J4eGKYfgbICnlj8CMoWLIYd+lQM5/9YJobJpTid6wWICY4nYpIBOuUbi/AL38C/9E/4HoogtvkCKK6Czn31UTFxPtYr68pc+ZxK+Gs3AIt+B89cTlmiSROMLZNxTZEBHljxdh5XEhkRlnMt66EN6nipLoDDR4ZlSTWPVQcQDJZImmnOV10hwtzX9q+APuig9vUIlInn502+iiIDpgl0nQ2SL3AOfQ3kEyjYKVw8lZM1NhTOd6Yxc+kSVFT6URX2iQka5z7Fadqc4cY7keCSB2p4E3dQZCBnOMjZfglG8e4DSXS5ASj+/04D8ZMmKM43pTjvnb0x4iBYUYr+viEU9q2C4vW2JUDeXwcyrhTw5Gs1oIZMxhrPANP/4RdPY25tjWw1b+5B4qIuYJCOwQIOdhrQA6Ve0cEZDcwsBEps4bU2JYVDruKlBkbFh4ezeOPl8qIvwjPA1JyNduNSa1KcVoVLJCDdU3zPMQ1frQxDryr3io6fKe9eDrqNzx/AnMdL3REwnvfD5xHAyiFUtwll8ypALTnkNp4BpobF0tk1IiY4pomPl4RB1K9+QIqJb5hJF8REatMWcMziNCwvlFsTJcL5bPks7KifjbKnZkFf1ABmrGZZY9E1CIvpf2/5g6j98h0sfG4mHn4xIkFoQgHu033J/aChI+5+DdFdaWzbl5Vx2jXUec6UMffco2KWPWGe6YPd+gHsQ59ITy1qck8MMCUsJju4WipbXUP17NF7ZU/xlb/ktFfWDmhvrs8JOFfj8ettHQbIYTbVf4PXSyMEM0ZNzwDTzwlBE5FVb8k18E7bk0NoPmyBYty/GfAsOeTyq6EJZpI9+bxapSkZyNh5uVMWFaEKqynWj5AvMCVxChA0Qe6Gf3vkOiiqTNAUzxBiIN6hSzFRmGBhZbMW6p6tLKpYEqYCpnl+JASK84/JnuLMRLTdlFBiYGOHrX30bT9+bEjKT0h2xhqVqrHplDpylShfiCYo/n79AKjJYGKAg6ZzttaXBhqbU5zKP357LIe/20adyuIUG3IZj6IUp4mft6bQ0utoKpRngAvf7YTW0w/UN/QJtsRHQGPcuxWQ29isgaKM+dM/KVBjfKwiA9xYtxsaDxEMwLXbAd+WsQjGnhhrkoGJB+70fNrA/Z+BG9XQVQAAAP//IIGH6AAAAAZJREFUAwDBKKdfVF+THgAAAABJRU5ErkJggg==',
  multi:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADLklEQVR4AdxWv2sUQRh9s5u7IGhnKQgWFhaSykYb/R9sUlkr/iKJwZDCQq8xwQR7SaOVFoKFhSj+QIUoBIMRJUSENMFwOe4S493e7jhvvFn2dnb2NnhByLJv58f3zffe927vOA//+do7Ai4e82QWehncFwdIfOfDAojZFzdBzDwfxczjM2AsT8Q/CyABib3GExBS1hBFvyGq7zTv7MOTuSJ6CiBBFlid+4aca5KLsAkR1gB/AAID3MbUg+NOEbkCDAFJaKvGo1OYVWBMV+88NPnGPFBfhNhcggwDoLXViboHpwASkJi2ErQV1adxJXbFBWMcBck5gQRkoLr31Uoo5N+ZApLkPK7JOSE8FgZK5QPa2sunJ7H2ZQ4QHmQUQcoQ6iUAwm3I9i/0urxeCdra6kt4tTeAKENbC/uSsg2hGiagRviDEKV9kKVBOzmxkymgGcn4jYZnCnSsVZ0mzsfTv8ShcqBtiSyvfI7z0pNMAb7qgJ2juqC+Tm/1GUlr+fnqlf2QfgmQQjXvQ3CuUti9XJrHpckQd5ciobasO1NAEAFi45Uq1tAdCXWUQPJKbFTOL6O9tY6g1YgzNPnX97h6veEkZ3KmgEP7JYKm+jHx29A8ItRCeMAgaNZhrGV3E+cWQIwNvwZx7ewzjE9u5pKzVqaAGx8hRoc/obUdQL/RHWuVCp5R4urwf3zX1pbLEUaGoF4QHbIejBFWoLORKYAxdkURtJXgHsHO/dVlbS3JR2eO4vb9E7mozA05RToFkIwiaCtBWwnOaS3JmVMUlRFkinAKGFG2EkUJXHlB0IK/tqrDWSIyBZD4VuUgiDx7ae3UlW9Y+1nT0CzqQVKD0lZd7bhvS4Ah55Hy4SMccsGuKIJJSVISE9zPQ5eAnZCTLGktRSwvrqIIaVJQlwAG2DXBeRokNdgpUbqWWVsCTICjITMjSQ0Y7wcsAYaMoyEzYz8I0zUsAYaMYzp5N9aWgN0gyavZVwH3ptcxdmHFwvj4OiamoZEW4xQgfWcoXSNeT6u/D0UQH1ATJ4sI1Z8ClbDbtyUgy0LXXp61RYV3CShiX15OUdJkXpeAZKBf8151/gAAAP//V0VKqwAAAAZJREFUAwB7IwhfA1pyJwAAAABJRU5ErkJggg==',
- collab:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFhUlEQVR4AexWa2yTVRh+ztd22HXdmEYYSmSJInIRQXQZRmI0XogS1Bk1geEGYzDikMHGxtqNjrVzzABT+YFzETWGCYgxGILBREMElCxouF8m4To3GJTu0tL19h3Pe7qvazcGLP7QGL70ec85z3nP+z7n/c5pq+Bffu4I+G9WoDoNPBr/9JhEx6J+dLyYCtAkofiXYyje9SVKts2XvsTJTh9TOp5xDQP5zHoYvLhuHIrrJgtMwdICHaJ9YwRQfEpOrYbCsqFaN6alxETYP44DgfrRgWlMMDOAjSoHS3le4DlccwEuJkiEn4gAWnyjZLoJL4F4mo8GJa1s3Av2+KdQRr6A4o3TULx8iNwd+V3dbOa+78x8w/czwI2jwU3TZMaUjGV48hFIPyIiAmige3EfNYD3AFjXHtlXnIdlSyIInR6G5bv3A+m7oXN+Dtb2jZyXZmyaFLK8bhLufiYPhvQ88JRsOQXDfRERGVkjYDaGaSmAFFPwMAWZnHeeAkFVu6G6PDi+vwu20g5UNu4DYwlQnJ8B53cBbYckmOscNChuJ+iRu45LpS4QaAm3PTY7R5FVkAKIi949jSPw+HDylIot21VJKWoH2JUPRZXOgF9qi4F0iDLMI6pIiQmCl2PR0keflIgzHUBEAJFa6Wnnckym2yOTO3Y8C8feL8QuvwXO7gDaz6Gswh+BqmPk3YvTmwEBSqqBJvmln6kBCZh8P3oFsLZa0HuPJG85ARD0BrkgGOoQO98C3rQTvtOXYZ13FulPACvydbAuEajsRk3hRXT+fhGq2y0q5EWovQv8xKYwRGItuQzo9aI7wHoFqG2/yXcO8ahnjwgLqL4gmNGIqk9GouLVP2B9/QeULWlF5TrAks8wfWYiEqZNhfGpqahem4JFs4Caeobyonb4m5xQTPEyjjSuVnH/eiAI/9XrCKo8LKC0EWzpvOM40vCrhHVVJ0ot14QbwrtIToVjy9NSiGVFHBx1qTBNTIV+zETpI83w0UhIewhV9aPkcNUGoGxxq4Qkesx6SwsIq9Z4EApEvYL1hzmr2qyi4UeO1VtnoiSHIWtZe8+ycMOFkPjJacDQkeBJ4gWG6YhVjIlQ4xLx/qYxEbz9hl6KIDGaY8F+sJpDYLTxmENo0HFUb58u/ZLTHpVt7epYEZIcwKhQwXQGWGafkiC3xzIehL0mEZqQy12M6AhiBBCrNB+FeqERa947iEnDgJxMHdYu3ENTNwU/fxQV8w9CcTfBsTZZJrTlnETwTDO4P4Sx43Ww5vcPESOg4U+wknebYSm6hMKtL6Poq9egVYJEEPqG4C2HQYBBxcpys7gRbnH4ApiQFo+V9mTYHB7Yq9yYW96NBbWiwsd4TAliBFDwDw6orLlTRXQliC/8ejEKSoaiNm+PTEhJCTT3Tr64ogYTlHgFb83QSxG6JBU6cxC2kiHIeCV8lRuaEJOc1vYTQCQ5zp5zAeus4a/Pgvop4Jd/AldUmu6HmiIT5iwk37swLt2MRXnxUgQ5Bq75UL81CIpJ4764oQByogUHrwAE5fp1ML0RimKAT3x5VFrFb4IA9zEQUkaEd6gkqNCbGIYP08lK5Oe6UfIR4BL3nWLeCAMKIGcSQa3/xGmoJ48iq8AJnwhWXjEEubkmOOy9N4SqkJl9BZm5TnBvNx5ICiL3TUUm1+JQrL64qQBypsXz7QFk2Xw0RFm5+IMS0GP4PSpsq03IKmxHyB3CvWYFJIKcZpf6sWA9h2VjaMDSkx/hlgLIiUQQqM87OuB3+ZBd6kVmnocozLN1wdXkgb7VK8fbxC8zYedf/Q+ddIgytyVA8ycRc+0cudVBSdFYdoQp3KSCEM0J+pafQQmgaJRAQ98x8cQNBoMWMJjgt+N7R8D/vwK3Ogd/AwAA///FH2IpAAAABklEQVQDAGkeel/I8ICEAAAAAElFTkSuQmCC',
  funny:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAGXUlEQVR4AeyVC2xUVRrHf+feGVoL01LsEh+IVFEjrOwL0Gq26LJZINLWTdawbGLSioVALatkd02ArMrKZpG4yxoUHxBfaBVR6NRXkAhFFCsiVo0ogsrTQrVMZ9rpvO49fufOTGmFakk0xsST+z/nO+d8j//5zuNa/MDlJwI/rgz881KlDRaORy8tVXrpb9F3ChZdZuks/nie0qdyrL4xAwsGKv14ftrh/PFK33RdDrc2buL2LZuZt2ET817ezN/W1rKwbgoL7h/N/IX5/Gqooq5c6epLLG2IPDFE6ebzbU82/a/jpASmDFXaYFF5gJJCxR0BtBIernZ72SunxetrfwBryEVYYyawYOVIrl1yHpMv1Nw2CD1xmM2oSwPMOR3Pp2fQo7J6yCwrVPqxYUo3TAwQ/H0BoV1Rnoy4DC1RLLr3YgqrN3jqJrABHa9Bsg2FH20PlrkBKF8RlnM6FVUF5I9TzI+mSB7q4u4/5HPfcAsTQxS7v24C/8u39MxJg5h2ZYD23V107I5w754Uf5nj44Zll8HoFZ5Rd2AT3OkC6zRBjjeHrwAGDof8EVijSph7y8+4aarF7JYEB97spKjApnpcLiZW2kBMs0KO0iTdBMrVRKMuTkd6JpbUkn9fumPqbGAT3PS/BqVstKtAa9SgAvwDFA6KZJfGcUDJkk0sMkW6aSkmBOIHHOL74wQPO9S1uAyfYHNB1eVQ/C/oep+KUVdRXrI8bdBHXVb6BBW/W4PjynYUncHI0gBjz3B5KuySCkNob4pWWWTWvJvAvBDq/+86/PedJG3CNJTSXPefX8OIdHBjEJZVRGLaiH3CzBvYzjFPR51TzI1/H0xLMXywP8U9h1PcGpGUeLPQTeCBIUr/Y7TNjRf5vakF28ahL1iKal9D+S9rPQx0FHkpRVnJKg+eYqbKjpl5g7JJWzGwlALfALqS8LksamaRLbdK0p2xszIttuyZ2Trb7/LF+WKUmdD0vWI3nMANRUhF2jPaJzbm6iq/j2QK4SHeJIjqcZutrMknkvbdexw+/NjhrsUFuEf2oTq3opwkDdtmeIj65IAKgq9NJ7hlGjsmPsZ22e83Sp8m+EIJDY3lZHXW15cQfLFUDjXonBweWjaYsySDjVGHsCyWTOkmsDiMaohlRqWxzpRNi38m0vEvkKswcOMRmq9Yw7id6xm/8HIuGemn7optEGvz5o0Ofj+WJFJLMOUcz+LbCZcl0ZOcgeNh0pJOxdNCj7p+azXBxumovNMkM+DcNovQ6u2EDrt0SAZ160HqN04luLEM21boWAQS8lY4kv+Mn4BsQUb0mu4MeL1M1fRsCL1/n/QSaMflhotXejCrwc6TK67ZK29F6ytf8sVBh7YOjbkcyudHaSX7bVEzdjO3T9iJcoVZZxTjUxye8J2UgK9esaNSSBz7CCV5nOpTXJ+jqBn1II68JnbCobxhDM8cSvJiu8Prcc3cp+SxV4qq3wSpHrseeYX5hV/iSfy3Ko/hE5/SO+E7gYA5BwZGM7plp3cHrmmuIiTXb0aeReXoh5k+Joh99nBqGsdQ23AOcxrOhcICrp/8ESNk36+ULR8sL2DFumJ0KIQpxqeBkXuiF4E7OiV/mVmjbJkVHG1Gu51Mbr6aI/IQ3SyO/6Qcase+wJyr3mN22UH+WrGPmVM+YYKs9lzZ7sIci7L1RRCP09kaxfjKuKVnDDPWi4AZMAoGRp57V4KmFTtQre9jxWNc/fLP2S+nepAQqxYis3LlRyNZmSEBa0RGvLk+RfmTZ2Elc+ncfYSbl8ohFGfGp4GIvT4x6dXv7hjlVbtQ9W9pPl37AW7rXlCaa9adzSH5QTXFHLZ2ObwqeMMg5lIlq65aLWchFiey63MWr0phfBhf9FH6JJDVX/I2atVGeGX5Z+iWQ7jalkDFzNpwIbODI6hZN4xZz5zJzMeLSLYlafs4zIGmL7nzYQdjm/XTV/utBIzhv7drtbLJ5dHlcqCiXXK/O3HaQqhUAqIihzvQtsLKy+G5l5LcUudibOhH6RcB42fNHtTAXCOlYRcmsAIp+ck43LM6vc9mxugYXSP3B/0mYJw9v1kzY/pRVkw7ytpJ7VROOspDlWF2bkqx7s+t3rjRMbr9xSkReESyblAr/41r27XKyqY1fTNu5P4GN3qnRMAYfNf4icD3noFv27KvAAAA///1dnwnAAAABklEQVQDAPUZxl9yWSmpAAAAAElFTkSuQmCC',
  innovation:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACX0lEQVR4AdTUv2tTURQH8O+5SWPtJlU7uSriYCm4uIjgpIIFcVBwcOigm+B/oIuzipsoiF0cdXBxsGDTFuuPgkVsp1bFWoslmJjXvHc839fcDOG2ScSkySUfknfefcn3nLzEYYdXbwSofBpTLy7llbT0VClZuaGp+ZOamOj5kHrNDLe7J1ApTinJgSvwHJZBWsiDal0OHgNM9uhpeMmbQ0q1PYEX3TmBpPhaKSNLICdf4Wk0hZQI1ABZ68uIA4zGETwMDttUhhFPH1RCYNlVgWoHS90ZQGzklI6aI6/ecLzptOxAAgdKoCDYMYnrs29ikyK2szGkbyCFwHKBWkdLwQC+c5QVKesVVYKivSrCLxGA4HIg1T/wJNMP0sRqBoEVDBDY17ZSMICuL4NEf4OgG/DiyQcg+z+2n1upVq+8vA2CJlbbpOVVu19WgbVvmwJtBAME9rWtFAxQnhoH6do8CIl1VJUZOQfCq/ugwou7oOzxUZC43aj5tQAxcdQPCnURDBDa2K5adwYYuAChZOUzCD/foia3BzAbdl9SfzYDQt8+pNY/AlU/phdBuTPfhUJTdKFiJ2vbBsie+CK0OvkOnlQiUBwDFJVjEFCy3CVU5j7UDF1TITux5WPbAFte9R9PNBVg/1hBvOkneVB+AqDZGSD1eAKzJnexLF4zOZsK0Mwb/euelgM8ezQHmpvZAM2/j0B3Hi6CWg3ScoBWP6DR/t4LcGnUga7e3AU6f9aBLh+JQY06rj/fexM4fCsRKixEoOWlBHRqPBGq77DRce9NwHe097oKjdyDkK/XPzc6/gsAAP//ullPRAAAAAZJREFUAwDtNHxQWfTYyQAAAABJRU5ErkJggg==',
  visuals:'data:image/png;base64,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',
@@ -33,14 +32,21 @@ export const iconOf=n=>imgOk(n.img)?n.img:(ICONS[n.id]||'');
 export const plural=(n,forms)=>{const a=Math.abs(n)%100,b=a%10;return forms[(a>10&&a<20)?2:b===1?0:b>=2&&b<=4?1:2]};
 const ar=(dir='r')=>`<svg class="aar ${dir}" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg>`;
 const arExt=`<svg class="aar ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>`;
-const nomTile=(n,ent)=>{const ic=iconOf(n),cv=imgOk(n.bgimg),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
+const nomTile=(n,ent)=>{const ic=iconOf(n),cv=imgOk(n.bgimg),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
+const winTile=(n,ent,ws)=>{
+  const w=ws&&ws[0];
+  if(!w)return nomTile(n,ent);
+  const e=w.e,cv=entryImgs(e)[0];
+  const tie=ws.length>1;
+  return `<a class="nom wnom${cv?' hascov':''}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}"><span class="go" aria-hidden="true">${ar()}</span>${cv?`<img class="cov" src="${esc(cv)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="wtag">Победитель</span><span class="wnomn">${esc(n.t)}</span><h3>${esc(e.name)}</h3><small>${esc(e.author||'')}${tie?' · ничья':''}</small></a>`;
+};
 const stageInfo=()=>{
   const now=Date.now(),day=864e5,dt=s=>new Date(s+'T00:00:00').getTime();
-  const acceptEnd=dt('2026-12-20')+day,stageEnd=dt('2026-12-31')+day,voteEnd=dt('2027-01-07')+day,results=dt('2027-01-08');
+  const acceptEnd=dt('2026-12-20')+day,stageEnd=dt('2026-12-31')+day,voteEnd=dt('2027-01-07')+day,results=dt('2027-01-10');
   if(now<acceptEnd){const d=Math.max(0,Math.ceil((acceptEnd-now)/day));return{label:'Приём заявок',hint:d>0?`до 20 декабря · осталось ${d} ${plural(d,['день','дня','дней'])}`:'последний день',cls:'open'}}
   if(now<stageEnd)return{label:'Этап 1 · отбор экспертов',hint:'21-31 декабря',cls:'work'};
   if(now<voteEnd)return{label:'Голосование аудитории',hint:'1-7 января',cls:'vote'};
-  if(now<results+day)return{label:'Подведение итогов',hint:'8 января',cls:'work'};
+  if(now<results+day)return{label:'Подведение итогов',hint:'10 января',cls:'work'};
   return{label:'Итоги подведены',hint:'спасибо всем участникам',cls:'done'};
 };
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,7 +82,7 @@ export const entryImgs=e=>{
 };
 const mergeNoms=live=>{
   const byId=new Map(DEFAULT.map(n=>[n.id,{...n}]));
-  live.forEach(n=>{
+  live.filter(n=>!HIDDEN_NOMS.has(n.id)).forEach(n=>{
     const base=byId.get(n.id)||{};
     byId.set(n.id,{...base,...n,t:n.t??base.t??n.id,d:n.d??base.d??'',c:n.c??base.c??'#fff'});
   });
@@ -87,32 +93,74 @@ const mergeNoms=live=>{
     return (Number(a.order)||1e6)-(Number(b.order)||1e6)||String(a.t||'').localeCompare(String(b.t||''),'ru');
   });
 };
+const cacheAll=k=>{try{const v=JSON.parse(sessionStorage.getItem('mpc_'+k)||'null');return v&&v.d!=null?v:null}catch(e){return null}};
+const cacheGet=(k,ttl=120000)=>{const v=cacheAll(k);return v&&Date.now()-v.t<ttl?v.d:null};
+const cacheSet=(k,d)=>{try{sessionStorage.setItem('mpc_'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}};
 export async function getNoms(){
+  const c=cacheGet('noms');
+  if(Array.isArray(c))return c;
   let live=[];
   if(ready)try{
     const s=await FS.getDocs(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')));
     live=s.docs.map(d=>({id:d.id,...d.data()}));
   }catch(e){}
-  return mergeNoms(live);
+  if(live.length){const res=mergeNoms(live);cacheSet('noms',res);return res}
+  const old=cacheAll('noms');
+  return Array.isArray(old&&old.d)?old.d:mergeNoms(live);
 }
 let SHOTS=null;
 async function getShots(){
   if(SHOTS)return SHOTS;
   SHOTS={};
-  try{const r=await fetch('shots.json?v=40');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
+  try{const r=await fetch('shots.json?v=52');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
   return SHOTS;
 }
 async function getEntries(){
-  if(!ready)return[];
+  const c=cacheGet('entries');
+  if(Array.isArray(c))return c;
+  const old=cacheAll('entries'),stale=Array.isArray(old&&old.d)?old.d:null;
+  if(!ready)return stale||[];
   try{
     const [snap,shots]=await Promise.all([FS.getDocs(FS.collection(db,'entries')),getShots()]);
-    return snap.docs.map(d=>{
+    const out=snap.docs.map(d=>{
       const e={id:d.id,...d.data()},sh=shots[e.id];
       if(Array.isArray(sh)&&sh.length)e.imgs=[...new Set([...entryImgs(e),...sh.map(u=>{try{return new URL(u,location.href).href}catch(x){return u}})])];
       return e;
     });
-  }catch(e){return[]}
+    if(out.length){cacheSet('entries',out);return out}
+    return stale||[];
+  }catch(e){return stale||[]}
 }
+export async function getResults(){
+  const c=cacheGet('results',90000);
+  if(c&&typeof c==='object')return c;
+  if(!ready)return {};
+  const noms=await getNoms(),out={};
+  await Promise.all(noms.map(async n=>{try{const r=await FS.getDoc(FS.doc(db,'results',n.id));if(r.exists())out[n.id]=r.data()}catch(e){}}));
+  cacheSet('results',out);
+  return out;
+}
+export async function getPremiere(){
+  const c=cacheGet('prem',30000);
+  if(c&&typeof c==='object')return c;
+  if(!ready)return {announced:false};
+  try{
+    const d=await FS.getDoc(FS.doc(db,'settings','premiere'));
+    const v=d.exists()?d.data():{announced:false};
+    cacheSet('prem',v);
+    return v;
+  }catch(e){return {announced:false}}
+}
+export const winnersOf=(noms,ent,results)=>{
+  const out={};
+  noms.forEach(n=>{
+    const r=results&&results[n.id],cnt=(r&&r.counts)||{};
+    const rows=ent.filter(e=>(e.noms||[]).includes(n.id)).map(e=>({e,c:cnt[e.id]||0})).sort((a,b)=>b.c-a.c);
+    const top=rows.length?rows[0].c:0;
+    out[n.id]=top>0?rows.filter(x=>x.c===top):[];
+  });
+  return out;
+};
 const $=s=>document.querySelector(s);
 const page=document.body.dataset.page;
 const hid=s=>{let x=0;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x.toString(36)};
@@ -134,6 +182,42 @@ const cur=page==='nomination'?'nominations':page;
 document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html"><img src="favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:10px"><span>МапПремия</span></a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
 <div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
 $('#sm').onclick=()=>setScale(sc-10);$('#sp').onclick=()=>setScale(sc+10);$('#sv').onclick=()=>setScale(100);setScale(sc);
+let vState='idle',vOn=false,vSubs=[];
+const VOTE_ON=new Set(['open','paused','closed']);
+export const votingState=()=>vState;
+export function onVoting(cb){
+  if(typeof cb==='function'){vSubs.push(cb);if(vOn)try{cb(vState)}catch(e){}}
+  if(!vOn&&ready){vOn=true;try{FS.onSnapshot(FS.doc(db,'settings','voting'),s=>{vState=(s.exists()&&s.data().status)||'idle';syncVoteNav();syncStageBar();vSubs.forEach(f=>{try{f(vState)}catch(e){}})},()=>{})}catch(e){}}
+  return vState;
+}
+function syncVoteNav(){
+  const nav=document.querySelector('header nav');if(!nav)return;
+  const need=VOTE_ON.has(vState)||page==='voting';
+  let a=nav.querySelector('a[data-vote]');
+  if(need){
+    if(a&&a.dataset.st===vState)return;
+    if(!a){a=document.createElement('a');a.dataset.vote='1';nav.appendChild(a)}
+    a.href='voting.html';a.textContent=vState==='open'?'Голосование идёт':vState==='paused'?'Голосование на паузе':vState==='closed'?'Итоги голосования':'Голосование';
+    a.dataset.st=vState;
+    if(cur==='voting')a.className='on';
+    fitHeader();
+  }else if(a){a.remove();fitHeader()}
+}
+function stageView(){
+  if(VOTE_ON.has(vState))return{
+    open:{label:'Голосование идёт',hint:'1-7 января · выбери лучшую карту',cls:'vote'},
+    paused:{label:'Голосование приостановлено',hint:'скоро продолжим',cls:'work'},
+    closed:{label:'Голосование завершено',hint:'итоги 10 января',cls:'work'}
+  }[vState];
+  return stageInfo();
+}
+function syncStageBar(){
+  const sb=document.getElementById('stagebar');if(!sb)return;
+  const s=stageView();
+  sb.className='stagebar '+s.cls;
+  sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`;
+}
+if(page!=='admin'){try{onVoting();syncVoteNav()}catch(e){}}
 addEventListener('resize',()=>requestAnimationFrame(()=>{fitHeader();lbl()}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitHeader());
 const sb=$('#snd'),lbl=()=>{sb.textContent='Звук';sb.setAttribute('aria-pressed',snd?'true':'false');sb.title=snd?'Звук включён':'Звук выключен'};lbl();
@@ -200,6 +284,101 @@ function initEmbers(){
   document.body.appendChild(em);
 }
 initEmbers();
+function premWinnerCard(n,ws,best){
+  const w=ws[0],e=w.e,cover=entryImgs(e)[0]||'';
+  const names=ws.map(x=>x.e.name).join(' · ');
+  const authors=[...new Set(ws.map(x=>String(x.e.author||'').trim()).filter(Boolean))].join(' · ');
+  return `<div class="prem-card${best?' best':''}">${cover?`<img class="prem-cover" src="${esc(cover)}" alt="" loading="${best?'eager':'lazy'}" decoding="async" onerror="this.remove()">`:''}<div class="prem-body"><span class="prem-kicker">${best?'Лучшая карта года':'Победитель номинации'}</span><h2 class="prem-nom">${esc(n.t)}</h2><div class="prem-name">${esc(names)}</div>${authors?`<div class="prem-author">${esc(authors)}</div>`:''}${ws.length>1?'<div class="prem-tie">Ничья по голосам</div>':''}</div></div>`;
+}
+function premCeremony(noms,winners){
+  const old=document.getElementById('prem');if(old)old.remove();
+  const seq=noms.filter(n=>n.id!=='best'&&winners[n.id]&&winners[n.id].length);
+  const bestN=noms.find(n=>n.id==='best');
+  const bestW=bestN&&winners[bestN.id]&&winners[bestN.id].length?winners[bestN.id]:null;
+  if(!seq.length&&!bestW)return;
+  const steps=seq.length+(bestW?1:0);
+  const root=document.createElement('div');
+  root.id='prem';root.className='prem';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Объявление победителей');
+  root.innerHTML='<canvas class="prem-fw" aria-hidden="true"></canvas><div class="prem-top"><span class="prem-logo"><img src="favicon.png" alt="">МапПремия</span><button class="prem-skip" type="button">Пропустить</button></div><div class="prem-stage" id="premStage"></div><div class="prem-prog" aria-hidden="true"><i></i></div>';
+  document.body.appendChild(root);
+  document.documentElement.classList.add('prem-lock');document.body.classList.add('prem-lock');
+  const stage=root.querySelector('#premStage'),prog=root.querySelector('.prem-prog i'),skip=root.querySelector('.prem-skip');
+  const cv=root.querySelector('.prem-fw'),ctx=cv.getContext('2d');
+  let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2),parts=[],raf=0,last=0,nextB=0,run=true;
+  const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)};
+  fit();addEventListener('resize',fit);
+  const PAL=['#ffc83d','#fff3b0','#ffe14d','#ffffff','#ff7ac8','#5bc8ff','#b8f25b'];
+  const burst=(x,y,n)=>{
+    const max=MOB?220:420;
+    for(let i=0;i<n;i++){
+      if(parts.length>max)parts.shift();
+      const a=Math.random()*Math.PI*2,v=(MOB?50:70)+Math.random()*(MOB?180:260),l=.9+Math.random()*1.1;
+      parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:120,s:1.5+Math.random()*2.2,c:PAL[Math.random()*PAL.length|0],life:l,max:l});
+    }
+  };
+  const loop=t=>{
+    if(!run)return;
+    const dt=Math.min((t-last)/1000||.016,.05);last=t;
+    if(t>nextB){nextB=t+(MOB?700:480)+Math.random()*420;burst(W*(.12+Math.random()*.76),H*(.14+Math.random()*.42),MOB?26:44)}
+    ctx.clearRect(0,0,W,H);
+    parts=parts.filter(p=>{p.life-=dt;return p.life>0});
+    for(const p of parts){
+      p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+      ctx.globalAlpha=Math.max(0,Math.min(1,p.life/p.max*1.8));
+      ctx.fillStyle=p.c;
+      ctx.fillRect(p.x|0,p.y|0,p.s,p.s);
+      ctx.globalAlpha*=.45;
+      ctx.fillRect((p.x-p.vx*.04)|0,(p.y-p.vy*.04)|0,p.s*.7,p.s*.7);
+    }
+    ctx.globalAlpha=1;
+    raf=requestAnimationFrame(loop);
+  };
+  last=performance.now();raf=requestAnimationFrame(loop);
+  burst(W*.5,H*.32,MOB?40:80);
+  let timers=[],idx=0,closed=false;
+  const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+  const setStep=(html,pr)=>{
+    stage.innerHTML=html;
+    requestAnimationFrame(()=>{const c=stage.firstElementChild;if(c)c.classList.add('in')});
+    prog.style.width=(pr*100).toFixed(1)+'%';
+  };
+  const end=()=>{
+    if(closed)return;closed=true;run=false;cancelAnimationFrame(raf);clear();
+    root.remove();document.documentElement.classList.remove('prem-lock');document.body.classList.remove('prem-lock');
+    try{sessionStorage.setItem('mp-prem','1')}catch(e){}
+  };
+  const final=()=>{
+    if(closed)return;
+    clear();skip.hidden=true;
+    const html='<div class="prem-final">'+(bestW
+      ? premWinnerCard(bestN,bestW,true)
+      : '<div class="prem-intro"><span class="prem-kicker">МапПремия 2026</span><h2>Победители</h2><p>Церемония завершена.</p></div>')
+      +'<div class="prem-end"><button class="btn prem-close" type="button">Смотреть сайт</button></div></div>';
+    setStep(html,1);
+    burst(W*.5,H*.4,MOB?50:90);
+    stage.querySelectorAll('.prem-close').forEach(b=>b.onclick=end);
+    const b=stage.querySelector('.prem-close');if(b)b.focus({preventScroll:true});
+  };
+  const next=()=>{
+    if(closed)return;
+    if(idx>=seq.length){final();return}
+    const n=seq[idx];
+    setStep(premWinnerCard(n,winners[n.id],false),(idx+1)/steps);
+    idx++;
+    burst(W*.5,H*.38,MOB?22:40);
+    timers.push(setTimeout(next,2600));
+  };
+  const intro=()=>{
+    setStep('<div class="prem-intro"><span class="prem-kicker">МапПремия 2026</span><h2>Объявление победителей</h2><p>Голоса подсчитаны. Смотрим, кто забирает номинации.</p></div>',0);
+    timers.push(setTimeout(next,2400));
+  };
+  skip.onclick=()=>{skip.hidden=true;final()};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();if(closed)return;if(skip.hidden)end();else{skip.hidden=true;final()}}};
+  document.addEventListener('keydown',kd);
+  const mo=new MutationObserver(()=>{if(!document.body.contains(root)){document.removeEventListener('keydown',kd);mo.disconnect();run=false;cancelAnimationFrame(raf);clear();document.documentElement.classList.remove('prem-lock');document.body.classList.remove('prem-lock')}});
+  mo.observe(document.body,{childList:true});
+  intro();
+}
 const ask=(title,text,ok='Да',no='Отмена')=>new Promise(done=>{
   const m=document.createElement('div');m.className='mdl';
   m.innerHTML=`<div class="acard" role="dialog" aria-modal="true"><b>${esc(title)}</b><p>${esc(text)}</p><div class="bar"><button class="btn" id="ay" type="button">${esc(ok)}</button><button class="btn ghost" id="an" type="button">${esc(no)}</button></div></div>`;
@@ -212,9 +391,56 @@ const ask=(title,text,ok='Да',no='Отмена')=>new Promise(done=>{
   m.querySelector('#ay').focus();
 });
 const toast=m=>{let t=$('#toast');if(!t){document.body.insertAdjacentHTML('beforeend','<div id="toast" role="status"></div>');t=$('#toast')}t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
-if(ready)try{FS.getDoc(FS.doc(db,'settings','site')).then(s=>{const b=s.exists()&&s.data().bg;if(typeof b==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(b)){let e=document.querySelector('.sitebg');if(!e){e=document.createElement('div');e.className='sitebg';document.body.prepend(e)}e.style.backgroundImage='linear-gradient(#150d25aa,#150d25aa),url("'+b+'")'}}).catch(()=>{})}catch(e){}
+const signInGoogle=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider()).catch(err=>{
+  const c=err&&err.code;
+  if(['auth/popup-blocked','auth/popup-closed-by-user','auth/operation-not-supported-in-this-environment'].includes(c)){
+    toast('Окно входа закрылось или заблокировано. Перенаправляю на страницу Google…');
+    setTimeout(()=>AU.signInWithRedirect(auth,new AU.GoogleAuthProvider()).catch(()=>toast('Не удалось войти через Google. Попробуй ещё раз.')),700);
+  }else if(c!=='auth/cancelled-popup-request')toast('Не удалось войти через Google. Попробуй ещё раз.');
+});
+if(ready&&AU.getRedirectResult)AU.getRedirectResult(auth).catch(()=>toast('Не удалось войти через Google. Попробуй ещё раз.'));
+const applyBg=b=>{if(typeof b!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(b))return;let e=document.querySelector('.sitebg');if(!e){e=document.createElement('div');e.className='sitebg';document.body.prepend(e)}e.style.backgroundImage='linear-gradient(#150d25aa,#150d25aa),url("'+b+'")'};
+if(ready)try{const cb=cacheGet('bg',600000);if(cb)applyBg(cb);else FS.getDoc(FS.doc(db,'settings','site')).then(s=>{const b=s.exists()&&s.data().bg;if(typeof b==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(b)){cacheSet('bg',b);applyBg(b)}}).catch(()=>{})}catch(e){}
 document.body.insertAdjacentHTML('beforeend',`<footer><div class="fcon"><span>Связь с организаторами:</span><a href="https://t.me/mdlstudio" target="_blank" rel="noopener noreferrer">Telegram · mdlstudio</a><a href="https://t.me/qwer_team" target="_blank" rel="noopener noreferrer">Telegram · qwer_team</a></div>МапПремия · Премия лучших майнкрафт карт · При поддержке КрайКарт · <a href="admin.html">Управление</a></footer><div id="timer"><i></i><b id="tl">Этап 1 · Отбор карт</b></div>`);
-if(ready)try{FS.getDoc(FS.doc(db,'settings','stage')).then(d=>{const v=d.exists()?d.data():null;if(!v)return;const n=Math.min(9,Math.max(1,parseInt(v.n)||1)),nm=String(v.name||'').slice(0,60)||(STAGES.find(x=>x[0]===n)||[])[1]||'';$('#tl').textContent='Этап '+n+(nm?' · '+nm:'')}).catch(()=>{})}catch(e){}
+const tmr=$('#timer');
+const timerSet=(html,href,tip)=>{
+  tmr.innerHTML='<i></i>'+html;
+  tmr.classList.toggle('lnk',!!href);
+  if(href){tmr.setAttribute('role','link');tmr.setAttribute('tabindex','0');tmr.onclick=()=>{location.href=href};tmr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();location.href=href}}}
+  else{tmr.removeAttribute('role');tmr.removeAttribute('tabindex');tmr.onclick=null;tmr.onkeydown=null}
+  if(tip)tmr.title=tip;else tmr.removeAttribute('title');
+};
+let repModeBusy=false;
+function applyReplayMode(){
+  const draw=r=>{
+    const ok=!!(r&&ytId('https://youtu.be/'+r.vid)),title=String(r&&r.title||'').trim().slice(0,120);
+    const href=ok?'replays.html?r='+encodeURIComponent(r.vid):'replays.html';
+    timerSet('<b id="tl">Последний реплей</b>'+(title?'<span class="ttitle">'+esc(title)+'</span>':ok?'':'<span class="ttitle">пока нет</span>'),href,ok?'Открыть последний реплей':'Реплеи');
+  };
+  const c=cacheGet('lastrep',60000);
+  if(c){draw(c);return}
+  draw(null);
+  if(!ready||repModeBusy)return;repModeBusy=true;
+  FS.getDocs(FS.query(FS.collection(db,'replays'),FS.orderBy('created','desc'),FS.limit(1))).then(s=>{
+    const d=s.docs[0],r=d?{vid:String(d.data().vid||''),title:String(d.data().title||'').slice(0,120)}:null;
+    if(r)cacheSet('lastrep',r);
+    if(tmr.dataset.mode==='replay')draw(r);
+  }).catch(()=>{}).finally(()=>{repModeBusy=false});
+}
+const applyStage=v=>{
+  const kind=['replay','premiere'].includes(v&&v.kind)?v.kind:'stage';
+  tmr.dataset.mode=kind;
+  if(kind==='replay'){applyReplayMode();return}
+  if(kind==='premiere'){
+    const label=String(v.ptitle||'').trim().slice(0,60)||'Премьера';
+    const url=String(v.url||'').trim(),href=/^https?:\/\//i.test(url)?url:'';
+    timerSet('<b id="tl">'+esc(label)+'</b>',href,href?'Открыть премьеру':'');
+    return;
+  }
+  const n=Math.min(9,Math.max(1,parseInt(v&&v.n)||1)),nm=String(v&&v.name||'').slice(0,60)||(STAGES.find(x=>x[0]===n)||[])[1]||'';
+  timerSet('<b id="tl">'+esc('Этап '+n+(nm?' · '+nm:''))+'</b>','','');
+};
+if(ready)try{FS.getDoc(FS.doc(db,'settings','stage')).then(d=>{if(d.exists())applyStage(d.data())}).catch(()=>{})}catch(e){}
 
 if(ready&&page!=='admin'){
   let sid='';try{sid=sessionStorage.getItem('mp-sid')||''}catch(e){}
@@ -226,17 +452,21 @@ if(ready&&page!=='admin'){
 if(page==='replays'){
   const box=$('#rep');
   const open=r=>{const m=document.createElement('div');m.className='mdl rm';m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true"><div class="rframe"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.vid)}?autoplay=1&rel=0" title="${esc(r.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><b>${esc(r.title)}</b><div class="bar"><a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(r.vid)}" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a><button class="btn" type="button" id="rx">Закрыть</button></div></div>`;document.body.appendChild(m);const x=()=>{m.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')x()};document.addEventListener('keydown',kd);m.querySelector('#rx').onclick=x;m.onclick=e=>{if(e.target===m)x()}};
-  const draw=l=>{box.innerHTML=l.length?l.map((r,i)=>`<button class="rcard" type="button" data-i="${i}"><span class="rimg"><img src="${esc(imgOk(r.thumb)?r.thumb:ytThumb(r.vid))}" alt="" loading="lazy" onerror="this.remove()"><i class="rplay" aria-hidden="true"></i></span><span class="rt">${esc(r.title)}</span></button>`).join(''):'<div class="text"><p>Реплеев пока нет. Загляни сюда позже.</p></div>';box.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>open(l[+b.dataset.i]))};
+  let repOpened=false;const repOpenVid=new URLSearchParams(location.search).get('r')||'';
+  const draw=l=>{box.innerHTML=l.length?l.map((r,i)=>`<button class="rcard" type="button" data-i="${i}"><span class="rimg"><img src="${esc(imgOk(r.thumb)?r.thumb:ytThumb(r.vid))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><i class="rplay" aria-hidden="true"></i></span><span class="rt">${esc(r.title)}</span></button>`).join(''):'<div class="text"><p>Реплеев пока нет. Загляни сюда позже.</p></div>';box.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>open(l[+b.dataset.i]));if(repOpenVid&&!repOpened){const r=l.find(x=>x.vid===repOpenVid);if(r){repOpened=true;open(r);try{history.replaceState(null,'',location.pathname)}catch(e){}}}};
   if(!ready)draw([]);
   else try{FS.onSnapshot(FS.query(FS.collection(db,'replays'),FS.orderBy('created','desc')),sn=>draw(sn.docs.map(d=>d.data()).filter(r=>ytId('https://youtu.be/'+r.vid)&&r.title)),()=>draw([]))}catch(e){draw([])}
 }
 if(page==='nominations'){
-  const [noms0,ent]=await Promise.all([getNoms(),getEntries()]);
+  const [noms0,ent,prem0,res0]=await Promise.all([getNoms(),getEntries(),getPremiere(),getResults()]);
   document.documentElement.classList.add('snap');
   const perNow=()=>innerWidth>800?3:innerWidth>520?2:1;
-  const tile=n=>nomTile(n,ent);
-  const sb=$('#stagebar');if(sb){const s=stageInfo();sb.className='stagebar '+s.cls;sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`}
-  const intro=$('#nomIntro');if(intro)intro.textContent=`${noms0.length} ${plural(noms0.length,['номинация','номинации','номинаций'])} · ${ent.length} ${plural(ent.length,['карта','карты','карт'])}. Выбери номинацию и посмотри участников.`;
+  let prem=prem0||{announced:false},wins=winnersOf(noms0,ent,res0||{});
+  const tile=n=>prem.announced?winTile(n,ent,wins[n.id]):nomTile(n,ent);
+  syncStageBar();
+  const intro=$('#nomIntro');
+  const introText=()=>`${noms0.length} ${plural(noms0.length,['номинация','номинации','номинаций'])} · ${ent.length} ${plural(ent.length,['карта','карты','карт'])}. ${prem.announced?'Победители уже известны - открой номинацию.':'Выбери номинацию и посмотри участников.'}`;
+  if(intro)intro.textContent=introText();
   let cur=noms0,lastPer=perNow(),io;
   const draw=noms=>{
     cur=noms;const per=perNow(),pages=[];
@@ -250,6 +480,7 @@ if(page==='nominations'){
   $('#pager').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sfx('click');+b.dataset.i?document.getElementById('pg'+(+b.dataset.i+1)).scrollIntoView({behavior:'smooth'}):scrollTo({top:0,behavior:'smooth'})}});
   addEventListener('resize',()=>{const p=perNow();if(p!==lastPer){lastPer=p;draw(cur)}});
   draw(noms0);
+  if(ready)try{FS.onSnapshot(FS.doc(db,'settings','premiere'),s=>{prem=s.exists()?s.data():{announced:false};const i=$('#nomIntro');if(i)i.textContent=introText();draw(cur)},()=>{})}catch(e){}
   if(ready)try{FS.onSnapshot(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')),sn=>{const l=mergeNoms(sn.docs.map(d=>({id:d.id,...d.data()})));draw(l)},()=>{})}catch(e){}
 }
 if(page==='nomination'){
@@ -282,18 +513,25 @@ if(page==='nomination'){
   addEventListener('pageshow',()=>{centerTabs();requestAnimationFrame(centerTabs)});
   const list=ent.filter(e=>(e.noms||[]).includes(n.id));
   $('#grid').insertAdjacentHTML('beforebegin','<div id="vbar" class="vbar"></div>');
+  if(ready)getPremiere().then(async pm=>{
+    if(!pm||!pm.announced)return;
+    const rr=await getResults(),ws=winnersOf([n],ent,rr)[n.id]||[];
+    if(!ws.length)return;
+    const w=ws[0],cover=entryImgs(w.e)[0]||'';
+    $('#grid').insertAdjacentHTML('beforebegin',`<div class="nwin" style="--c:${esc(n.c)}">${cover?`<img src="${esc(cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<div class="nwinb"><span class="wtag">Победитель номинации</span><b>${esc(w.e.name)}</b><span>${esc(w.e.author||'')} · голосов: ${w.c}</span>${ws.length>1?'<span>Ничья по голосам</span>':''}</div></div>`);
+  }).catch(()=>{});
   let st='idle',my=null,u=null,res=null,first=true,curList=[];
-  const MSG={idle:'Голосование ещё не началось.',open:'Голосование идёт. В каждой номинации у тебя один голос, пока голосование идёт, его можно изменить.',paused:'Голосование приостановлено. Скоро продолжим.',closed:'Голосование завершено.'};
+  const MSG={idle:'Голосование ещё не началось.',open:'Голосование идёт до 7 января включительно. В каждой номинации у тебя один голос, пока голосование идёт, его можно изменить.',paused:'Голосование приостановлено. Скоро продолжим.',closed:'Голосование завершено.'};
   const draw=()=>{
     const cnt=st==='closed'&&res&&res.counts?res.counts:null;
     const top=cnt?Math.max(0,...list.map(e=>cnt[e.id]||0)):0;
     $('#vbar').innerHTML=st==='idle'?'':'<b>'+MSG[st]+'</b>'+(st==='open'&&ready&&!u?'<button class="btn" id="vin" type="button">Войти через Google</button>':'')+(st==='open'&&my?'<span class="vmine">Ты уже проголосовал в этой номинации</span>':'');
-    const vin=$('#vin');if(vin)vin.onclick=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider()).catch(()=>{});
+    const vin=$('#vin');if(vin)vin.onclick=signInGoogle;
     const vbtn=e=>{if(st==='open'){if(my===e.id)return '<button class="btn ghost" disabled>Твой голос</button>';return `<button class="btn vt" data-id="${esc(e.id)}">${my?'Отдать голос сюда':'Голосовать'}</button>`}
       return st==='paused'?'<button class="btn ghost" disabled>Пауза</button>':''};
     const arr=cnt?[...list].sort((x,y)=>(cnt[y.id]||0)-(cnt[x.id]||0)):list;
     curList=arr;
-    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview" type="button" data-index="${i}" aria-label="Открыть "${esc(e.name)}"">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
+    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview${pics[0]?'':' noimg'}" type="button" data-index="${i}" aria-label="Открыть ${esc(e.name)}">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.img').classList.add('noimg');this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
      :'<p class="text">Участников пока нет.</p>';
     $('#grid').classList.remove('has-hover');
     const hl=location.hash.startsWith('#e-')&&document.getElementById(location.hash.slice(1));if(hl){hl.classList.add('hl');if(first)hl.scrollIntoView({block:'center'})}
@@ -326,7 +564,7 @@ if(page==='nomination'){
     const render=()=>{
       const e=list[ei];shots=entryImgs(e);if(si>=shots.length)si=0;
       const count=shots.length,dots=count>1?`<div class="entry-dots" role="tablist" aria-label="Скриншоты">${shots.map((_,j)=>`<button type="button" class="entry-dot${j===si?' on':''}" data-shot="${j}" role="tab" aria-selected="${j===si?'true':'false'}" aria-label="Скриншот ${j+1} из ${count}"></button>`).join('')}</div>`:'';
-      const media=count?`<div class="entry-track" style="transform:translateX(-${si*100}%)">${shots.map((u,j)=>`<figure class="entry-slide"><img src="${esc(u)}" alt="${esc(e.name)} - скриншот ${j+1}" referrerpolicy="no-referrer" loading="${j?'lazy':'eager'}" onerror="this.closest('.entry-slide').classList.add('bad')"></figure>`).join('')}</div>`:'<div class="entry-empty">Скриншот не добавлен</div>';
+      const media=count?`<div class="entry-track" style="transform:translateX(-${si*100}%)">${shots.map((u,j)=>`<figure class="entry-slide"><img src="${esc(u)}" alt="${esc(e.name)} - скриншот ${j+1}" referrerpolicy="no-referrer" loading="${j?'lazy':'eager'}" decoding="async" onerror="this.closest('.entry-slide').classList.add('bad')"></figure>`).join('')}</div>`:'<div class="entry-empty">Скриншот не добавлен</div>';
       m.innerHTML=`<div class="entry-carousel" role="dialog" aria-modal="true" aria-label="Карточка карты ${esc(e.name)}"><button class="entry-close" type="button" aria-label="Закрыть">×</button><div class="entry-media">${media}${count>1?`<button class="entry-arrow prev" type="button" data-shot-prev aria-label="Предыдущий скриншот">${ar('l')}</button><button class="entry-arrow next" type="button" data-shot-next aria-label="Следующий скриншот">${ar()}</button><div class="entry-shot-count" aria-live="polite">${si+1} / ${count}</div>`:''}${dots}</div><div class="entry-info"><span class="entry-kicker">${esc(n.t)}</span><h3 class="entry-name" title="${esc(e.name)}">${esc(e.name)}</h3><span class="entry-author">Автор: ${esc(e.author||'не указан')}</span>${e.desc?`<p class="entry-desc">${esc(e.desc)}</p>`:''}<div class="entry-nav">${list.length>1?`<button class="btn ghost entry-step" type="button" data-entry-prev aria-label="Предыдущая карта">${ar('l')} Карта</button><button class="btn ghost entry-step" type="button" data-entry-next aria-label="Следующая карта">Карта ${ar()}</button>`:''}<span class="entry-pos">${ei+1} / ${list.length}</span></div><div class="entry-actions"><button class="btn ghost entry-share" type="button">Поделиться</button><a class="btn entry-link" href="${safeUrl(e.link)}" target="_blank" rel="noopener noreferrer">Перейти к карте ${arExt}</a></div></div></div>`;
       m.querySelectorAll('.entry-slide').forEach((sl,j)=>{const u=shots[j];if(u)sl.style.backgroundImage='url("'+String(u).replace(/"/g,'%22')+'")'});
       const x=m.querySelector('.entry-close');if(x&&!m.contains(document.activeElement))x.focus({preventScroll:true});
@@ -428,7 +666,7 @@ if(page==='nomination'){
     const v=e.target.closest('.vt');
     if(v){
       if(!ready)return;
-      if(!u){try{await AU.signInWithPopup(auth,new AU.GoogleAuthProvider())}catch(err){}return}
+      if(!u){await signInGoogle();return}
       if(st!=='open'||my===v.dataset.id)return;
       const en=list.find(x=>x.id===v.dataset.id),prev=my&&list.find(x=>x.id===my);
       if(!en)return;
@@ -450,10 +688,73 @@ if(page==='nomination'){
   const loadMy=async()=>{if(!u){my=null;return}const s=await FS.getDocs(FS.query(FS.collection(db,'votes'),FS.where('uid','==',u.uid)));const d=s.docs.map(x=>x.data()).find(x=>x.nom===n.id);my=d?d.entry:null};
   if(ready){
     AU.onAuthStateChanged(auth,async x=>{u=x;my=null;try{await loadMy()}catch(err){}draw()});
-    try{FS.onSnapshot(FS.doc(db,'settings','voting'),async s=>{st=(s.exists()&&s.data().status)||'idle';
+    onVoting(async st2=>{
+      st=st2;
       if(st==='closed'){if(!res)try{const r=await FS.getDoc(FS.doc(db,'results',n.id));res=r.exists()?r.data():null}catch(err){}}else res=null;
-      draw()},()=>{})}catch(err){}
+      draw();
+    });
   }
+}
+if(page==='voting'){
+  const [noms,ent]=await Promise.all([getNoms(),getEntries()]);
+  const box=$('#vstatus'),resBox=$('#vres'),nomsBox=$('#vnoms');
+  if(nomsBox)nomsBox.innerHTML=noms.map(n=>nomTile(n,ent)).join('');
+  let cdT=0,u=null,results=null;
+  const stopCd=()=>{if(cdT){clearInterval(cdT);cdT=0}};
+  const startCd=(el,to)=>{
+    const tick=()=>{
+      const left=Math.max(0,to-Date.now()),s=Math.floor(left/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+      el.innerHTML=[[d,['день','дня','дней']],[h,['час','часа','часов']],[m,['минута','минуты','минут']],[sec,['секунда','секунды','секунд']]].map(([v,f])=>`<div><b>${v}</b><span>${plural(v,f)}</span></div>`).join('');
+      if(left<=0)stopCd();
+    };
+    tick();if(cdT===0&&to>Date.now())cdT=setInterval(tick,1000);
+  };
+  const renderAuth=()=>{
+    const a=$('#vauth');if(!a)return;
+    if(!ready){a.innerHTML='';return}
+    if(u){a.innerHTML=`<p class="who">Ты вошёл как <b>${esc(u.email)}</b> <button class="btn ghost" id="vout" type="button">Выйти</button></p>`;$('#vout').onclick=()=>AU.signOut(auth)}
+    else{a.innerHTML='<button class="btn" id="vin2" type="button">Войти через Google</button>';$('#vin2').onclick=signInGoogle}
+  };
+  const loadResults=async()=>{
+    const out={};
+    if(!ready)return out;
+    await Promise.all(noms.map(async n=>{try{const r=await FS.getDoc(FS.doc(db,'results',n.id));if(r.exists())out[n.id]=r.data()}catch(e){}}));
+    return out;
+  };
+  const draw=async()=>{
+    stopCd();
+    const st=vState;
+    if(!box)return;
+    if(st==='idle'){
+      const start=new Date(2027,0,1).getTime();
+      box.innerHTML=`<h3>Голосование ещё не началось</h3><p>Оно стартует 1 января 2027 года и продлится до 7 января включительно. Итоги - 10 января. Сейчас идёт первый этап - отбор экспертов.</p>${Date.now()<start?'<div class="vcdwrap"><span>До старта голосования</span><div class="vcd" id="vcd"></div></div>':'<p>Совсем скоро всё начнётся. Загляни чуть позже.</p>'}<p><a class="btn ghost" href="nominations.html">Посмотреть номинации</a></p>`;
+      const cd=$('#vcd');if(cd)startCd(cd,start);
+      resBox.innerHTML='';
+    }else if(st==='paused'){
+      box.innerHTML='<h3>Голосование приостановлено</h3><p>Скоро продолжим. Все голоса, отданные ранее, сохранены.</p><p><a class="btn ghost" href="nominations.html">К номинациям</a></p>';
+      resBox.innerHTML='';
+    }else if(st==='open'){
+      const end=new Date(2027,0,8).getTime();
+      box.innerHTML=`<h3>Голосование идёт</h3><p>Оно продлится до 7 января включительно. Итоги - 10 января. Выбери лучшую карту в каждой номинации.</p>${Date.now()<end?'<div class="vcdwrap"><span>До конца голосования</span><div class="vcd" id="vcd"></div></div>':''}<p>Войди через Google, открой нужную номинацию и нажми "Голосовать" на карточке карты. В каждой номинации у тебя один голос; пока голосование идёт, его можно изменить.</p><div id="vauth"></div>`;
+      const cd=$('#vcd');if(cd)startCd(cd,end);
+      renderAuth();
+      resBox.innerHTML='';
+    }else{
+      box.innerHTML='<h3>Голосование завершено</h3><p>Спасибо всем, кто голосовал! Победители отмечены в номинациях.</p>';
+      resBox.innerHTML='<h2>Победители</h2><p class="lead">Карты, набравшие больше всего голосов в своих номинациях.</p><div id="vwin"><p class="text">Загружаю результаты…</p></div>';
+      if(!results)results=await loadResults();
+      const win=$('#vwin');
+      if(vState!=='closed'||!win)return;
+      if(!Object.keys(results).length){win.innerHTML='<p class="text">Итоги ещё не опубликованы.</p>';return}
+      win.innerHTML=`<div class="vres">${noms.map(n=>{
+        const r=results[n.id],cnt=(r&&r.counts)||{},rows=ent.filter(e=>(e.noms||[]).includes(n.id)).map(e=>({e,c:cnt[e.id]||0})).sort((x,y)=>y.c-x.c),top=rows.length?rows[0].c:0,wins=top>0?rows.filter(x=>x.c===top):[];
+        return `<div class="vresrow" style="--c:${esc(n.c)}"><div class="vresn"><a href="nomination.html?id=${encodeURIComponent(n.id)}">${esc(n.t)}</a></div>${wins.length?`<ul class="vreslist">${wins.map(x=>`<li><span class="vbadge">Победитель</span><b>${esc(x.e.name)}</b><span class="vra">${esc(x.e.author||'')}</span><span class="vcount">Голосов: ${x.c}</span></li>`).join('')}</ul>`:`<p class="text">${rows.length?'Голоса в этой номинации не отданы.':'Участников нет.'}</p>`}</div>`;
+      }).join('')}</div>`;
+    }
+  };
+  if(ready)AU.onAuthStateChanged(auth,x=>{u=x;renderAuth()});
+  if(ready)onVoting(st=>{if(st!=='closed')results=null;draw()});
+  else draw();
 }
 if(page==='apply'){
   const noms=await getNoms();
@@ -472,13 +773,13 @@ if(page==='apply'){
     const ok=okHost(v);lh.className='hint '+(ok?'ok':'bad');lh.textContent=ok?'Ссылка подходит':'Нужна ссылка на карту на minecraft-inside.ru'});
   const dI=form.elements.desc,dc=$('#dc');dI.addEventListener('input',()=>dc.textContent=dI.value.length+' / 2000');
   const mI=form.elements.media,mPrev=$('#mprev');
-  const updMedia=()=>{const l=shotList(mI.value);mPrev.innerHTML=l.length?l.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('bad')"></a>`).join(''):''};
+  const updMedia=()=>{const l=shotList(mI.value);mPrev.innerHTML=l.length?l.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('bad')"></a>`).join(''):''};
   mI.addEventListener('input',updMedia);
   if(!ready)ab.innerHTML='<div class="panel auth"><p>Приём заявок ещё не подключён.</p></div>';
   else AU.onAuthStateChanged(auth,u=>{
     form.hidden=!u||!done.hidden;
     if(!u){ab.innerHTML='<div class="panel auth"><h3>Сначала войди</h3><p>Чтобы подать заявку, войди через Google. Так мы защищаемся от спама.</p><button class="btn" id="gin">Войти через Google</button></div>';
-      $('#gin').onclick=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider()).catch(()=>{});}
+      $('#gin').onclick=signInGoogle;}
     else{ab.innerHTML=`<p class="who">Ты вошёл как <b>${esc(u.email)}</b> <button class="btn ghost" id="gout" type="button">Выйти</button></p>`;$('#gout').onclick=()=>AU.signOut(auth)}
   });
   $('#again').onclick=()=>{done.hidden=true;form.hidden=false;msg('');window.scrollTo({top:0,behavior:'smooth'})};
@@ -502,11 +803,24 @@ if(page==='apply'){
 }
 
 if(page==='home'){
-  const [noms,ent]=await Promise.all([getNoms(),getEntries()]);
+  const [noms,ent,prem,res]=await Promise.all([getNoms(),getEntries(),getPremiere(),getResults()]);
   const authors=new Set(ent.map(e=>String(e.author||'').trim().toLowerCase()).filter(Boolean)).size;
   const items=[[noms.length,'номинаций'],[ent.length,'карт'],[authors,'авторов']].filter(x=>x[0]>0);
   $('#stats').innerHTML=items.map(([v,l])=>`<div><b data-v="${v}">0</b><span>${l}</span></div>`).join('');
-  const sb=$('#stagebar');if(sb){const s=stageInfo();sb.className='stagebar '+s.cls;sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`}
+  syncStageBar();
+  if(prem&&prem.announced){
+    const wins=winnersOf(noms,ent,res||{});
+    const bestN=noms.find(n=>n.id==='best');
+    const bestW=bestN&&wins[bestN.id]&&wins[bestN.id].length?wins[bestN.id]:null;
+    const others=noms.filter(n=>n.id!=='best'&&wins[n.id]&&wins[n.id].length);
+    if(bestW||others.length){
+      $('#stats').insertAdjacentHTML('afterend',`<section class="premhome" id="premhome"><div class="premhome-h"><h2>Победители</h2><button class="btn ghost" id="premReplay" type="button">Смотреть церемонию</button></div>${others.length?`<div class="pwgrid">${others.map(n=>premWinnerCard(n,wins[n.id],false)).join('')}</div>`:''}${bestW?premWinnerCard(bestN,bestW,true):''}</section>`);
+      $('#premReplay').onclick=()=>premCeremony(noms,wins);
+      let seen=false;try{seen=sessionStorage.getItem('mp-prem')==='1'}catch(e){}
+      if(!seen)setTimeout(()=>premCeremony(noms,wins),700);
+      else{burst(innerWidth*.5,innerHeight*.3,MOB?18:30,110);confetti(30)}
+    }
+  }
   const hn=$('#homeNoms');if(hn)hn.innerHTML=noms.slice(0,6).map(n=>nomTile(n,ent)).join('');
   const still=!FX;
   const io=new IntersectionObserver(es=>es.forEach(x=>{
