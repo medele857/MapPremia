@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=59"><link rel="icon" href="favicon.ico?v=59" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=59"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=59"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=59"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=60"><link rel="icon" href="favicon.ico?v=60" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=60"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=60"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=60"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
 <script type="module">
-import {ready,db,auth,FS,AU} from './fb.js?v=59';
-import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=59';
+import {ready,db,auth,FS,AU} from './fb.js?v=60';
+import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=60';
 const $=s=>document.querySelector(s),box=$('#box'),LBL={new:'Новая',approved:'Одобрена',rejected:'Отклонена'};
 const col=n=>FS.collection(db,n),ref=(n,i)=>FS.doc(db,n,i);
 const shrink=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,600/im.naturalWidth),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.75))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
@@ -252,20 +252,45 @@ async function vote(){
   try{
     const [ss,vs,es,ns,ps]=await Promise.all([FS.getDoc(ref('settings','voting')),FS.getDocs(col('votes')),FS.getDocs(col('entries')),FS.getDocs(FS.query(col('nominations'),FS.orderBy('order'))),FS.getDoc(ref('settings','premiere'))]);
     const st=(ss.exists()&&ss.data().status)||'idle';
-    const ann=ps.exists()&&!!ps.data().announced;
+    const pd=ps.exists()?ps.data():{};
+    const ann=st==='closed'&&!!pd.announced;
+    const ptitle=String(pd.ptitle||'').trim().slice(0,60)||'Премьера',purl=String(pd.url||'').trim().slice(0,300);
     const vd=ns.docs.filter(d=>!HIDDEN_NOMS.has(d.id));
     const list=vd.length?vd.map(d=>({id:d.id,t:d.data().t})):DEFAULT.map(n=>({id:n.id,t:n.t}));
     const ent=es.docs.map(d=>({id:d.id,...d.data()}));
     const tally={};vs.docs.forEach(d=>{const v=d.data(),t=tally[v.nom]=tally[v.nom]||{};t[v.entry]=(t[v.entry]||0)+1});
     const NAME={idle:'не начато',open:'идёт',paused:'приостановлено',closed:'завершено'};
     const BTN={idle:[['open','Начать голосование']],open:[['paused','Приостановить'],['closed','Закончить голосование']],paused:[['open','Продолжить'],['closed','Закончить голосование']],closed:[['open','Открыть заново']]};
-    el.innerHTML='<div class="acard"><b>Голосование: '+NAME[st]+'</b> · всего голосов: '+vs.docs.length+'<p class="text">'+(st==='open'?'Голосовать могут только вошедшие через Google, по одному голосу в каждой номинации.':st==='closed'?'Результаты подсчитаны. '+(ann?'Победители объявлены: на главной идёт церемония, в номинациях стоят победители.':'Нажми "Объявить победителей", чтобы запустить церемонию с фейерверками.'):'Пока голосование не начато или на паузе, голоса не принимаются.')+'</p><div class="bar">'
+    const note=st==='open'
+      ?'Голосовать могут только вошедшие через Google, по одному голосу в каждой номинации. Пока голосование идёт, голос можно изменить.'
+      :st==='paused'
+        ?'Голосование на паузе: голоса не принимаются. Его можно продолжить или закончить.'
+        :st==='closed'
+          ?(ann
+            ?'Победители объявлены: на главной и в номинациях показаны победители. Плеер премьеры остаётся в углу сайта, пока указана ссылка.'
+            :'Голосование остановлено, голоса подсчитаны. Укажи ссылку на премьеру или стрим в блоке ниже — плеер появится в углу сайта. После эфира нажми "Объявить победителей".')
+          :'Голосование ещё не начато. Нажми "Начать голосование", чтобы открыть его на сайте.';
+    const pnote=st==='closed'&&!ann
+      ?'Пока победители не объявлены, в правом нижнем углу сайта показывается плеер. Подойдёт ссылка на YouTube (видео, трансляция или Shorts) или прямая ссылка на видео (.mp4, .webm). Плеер включится сразу после сохранения и исчезнет после объявления победителей.'
+      :ann
+        ?'Победители объявлены, но плеер в углу продолжает показываться, пока указана ссылка. Ссылку можно изменить в любой момент.'
+        :'Ссылку можно сохранить заранее: плеер появится в правом нижнем углу сайта, когда голосование будет завершено, и будет виден до объявления победителей. Подойдёт ссылка на YouTube (видео, трансляция или Shorts) или прямая ссылка на видео (.mp4, .webm).';
+    const isVid=u=>/\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(String(u||'').trim());
+    const nowText=u=>{
+      const ok=!!u&&/^https?:\/\//i.test(u)&&(!!ytId(u)||isVid(u));
+      if(st!=='closed')return 'Сейчас: плеер не показывается — голосование ещё не завершено.';
+      if(!u)return 'Сейчас: ссылка не указана, плеер не показывается.';
+      return ok?'Сейчас: плеер показывается в углу сайта.':'Сейчас: плеер не показывается — нужна ссылка YouTube или прямая ссылка на видео (.mp4, .webm).';
+    };
+    el.innerHTML='<div class="acard"><b>Голосование: '+NAME[st]+'</b> · всего голосов: '+vs.docs.length+'<p class="text">'+note+'</p><div class="bar">'
       +BTN[st].map(x=>'<button class="btn'+(x[0]==='closed'||(st==='closed'&&x[0]==='open')?' ghost':'')+'" data-s="'+x[0]+'">'+x[1]+'</button>').join('')
-      +(st==='closed'?'<button class="btn" data-s="announce">'+(ann?'Скрыть объявление':'Объявить победителей')+'</button>':'')
+      +(st==='closed'?'<button class="btn'+(ann?' ghost':'')+'" data-s="announce">'+(ann?'Скрыть объявление':'Объявить победителей')+'</button>':'')
       +'<button class="btn ghost" data-s="refresh">Обновить</button></div></div>'
+      +'<div class="acard"><b>Премьера / стрим в углу сайта</b><p class="text">'+pnote+'</p><p><input id="purl" value="'+esc(purl)+'" placeholder="https://www.youtube.com/watch?v=..." maxlength="300" aria-label="Ссылка на премьеру или стрим"></p><p><input id="pttl" value="'+esc(ptitle)+'" placeholder="Название (например, Премьера · 10 января)" maxlength="60" aria-label="Название премьеры"></p><p class="text" id="pnow">'+nowText(purl)+'</p><p class="text" id="pmsg" role="status"></p><button class="btn" id="psave" type="button">Сохранить ссылку</button></div>'
       +list.map(n=>{const t=tally[n.id]||{},rows=ent.filter(e=>(e.noms||[]).includes(n.id)).map(e=>({e,c:t[e.id]||0})).sort((x,y)=>y.c-x.c),top=rows.length?rows[0].c:0;
         return '<div class="acard"><b>'+esc(n.t)+'</b>'+(rows.length?rows.map(r=>'<p>'+esc(r.e.name)+': <b>'+r.c+'</b>'+(st==='closed'&&top>0&&r.c===top?' · победитель':'')+'</p>').join(''):'<p class="text">Участников нет.</p>')+'</div>'}).join('');
     const setSt=s=>FS.setDoc(ref('settings','voting'),{status:s,updated:FS.serverTimestamp()});
+    const setPrem=data=>FS.setDoc(ref('settings','premiere'),{...data,at:FS.serverTimestamp()},{merge:true});
     const saveResults=async()=>{
       const [vs2,ns2]=await Promise.all([FS.getDocs(col('votes')),FS.getDocs(FS.query(col('nominations'),FS.orderBy('order')))]);
       const names=ns2.docs.filter(d=>!HIDDEN_NOMS.has(d.id));
@@ -280,23 +305,26 @@ async function vote(){
       try{
         if(s==='announce'){
           if(ann){
-            if(!confirm('Скрыть объявление победителей? Церемония и победители исчезнут с сайта, результаты голосования останутся.')){b.disabled=false;return}
-            await FS.setDoc(ref('settings','premiere'),{announced:false,at:FS.serverTimestamp()});
+            if(!confirm('Скрыть объявление победителей? Победители исчезнут с сайта, плеер в углу останется.')){b.disabled=false;return}
+            await setPrem({announced:false});
           }else{
-            if(!confirm('Объявить победителей? Голоса подсчитаются заново, на главной запустится церемония с фейерверками, а в номинациях появятся победители.')){b.disabled=false;return}
+            if(st!=='closed'){alert('Сначала заверши голосование.');b.disabled=false;return}
+            if(!confirm('Объявить победителей? Голоса подсчитаются заново, победители появятся на главной, в номинациях и на странице голосования.')){b.disabled=false;return}
             await setSt('closed');
             await saveResults();
-            await FS.setDoc(ref('settings','premiere'),{announced:true,at:FS.serverTimestamp()});
+            await setPrem({announced:true});
           }
           vote();return;
         }
         if(s==='closed'){
-          if(!confirm('Закончить голосование? Голоса подсчитаются, результаты станут видны всем.')){b.disabled=false;return}
+          if(!confirm('Закончить голосование? Голоса подсчитаются, голосование остановится. Затем можно указать ссылку на премьеру и объявить победителей.')){b.disabled=false;return}
           await setSt('closed');
           await saveResults();
+          await setPrem({announced:false});
         }else if(s==='open'&&st==='closed'){
-          if(!confirm('Открыть голосование заново? Голоса сохранятся, результаты снова скроются до следующего закрытия.')){b.disabled=false;return}
+          if(!confirm('Открыть голосование заново? Голоса сохранятся, результаты и победители снова скроются до следующего закрытия.')){b.disabled=false;return}
           await setSt('open');
+          await setPrem({announced:false});
         }else if(s==='open'){
           if(!confirm('Начать голосование? На сайте в номинациях сразу появятся кнопки "Голосовать".')){b.disabled=false;return}
           await setSt('open');
@@ -304,10 +332,20 @@ async function vote(){
       }catch(err){alert('Не получилось: '+err.message)}
       vote();
     });
+    const psave=$('#psave');
+    if(psave)psave.onclick=async()=>{
+      const msg=$('#pmsg'),url=$('#purl').value.trim().slice(0,300),title=$('#pttl').value.trim().slice(0,60)||'Премьера';
+      if(url&&!/^https?:\/\//i.test(url)){msg.textContent='Ссылка должна начинаться с http:// или https://';return}
+      psave.disabled=true;
+      try{
+        await setPrem({url,ptitle:title});
+        msg.textContent='Сохранено.';
+        const pn=$('#pnow');if(pn)pn.textContent=nowText(url);
+        psave.disabled=false;
+      }catch(err){msg.textContent='Не получилось: '+err.message;psave.disabled=false}
+    };
   }catch(e){denied()}
 }
-const shrinkBg=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{let W=Math.min(1920,im.naturalWidth);for(let t=0;t<6;t++){const k=W/im.naturalWidth,c=document.createElement('canvas');c.width=W;c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',Math.max(.5,.8-t*.06));if(d.length<800000)return res(d);W=Math.round(W*.8)}rej(new Error('big'))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=URL.createObjectURL(f)});
-
 async function ytTitle(url){
   for(const u of ['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){
     try{const r=await fetch(u+encodeURIComponent(url));if(!r.ok)continue;const j=await r.json();if(j&&typeof j.title==='string'&&j.title.trim())return j.title.trim().slice(0,200)}catch(e){}
@@ -349,26 +387,25 @@ async function stage(){
   const el=$('#tab');el.innerHTML='Загрузка…';
   try{
     const s=await FS.getDoc(ref('settings','stage')),v=s.exists()?s.data():{};
-    const kind=['replay','premiere'].includes(v.kind)?v.kind:'stage',n=Math.min(9,Math.max(1,parseInt(v.n)||1));
+    const kind=v.kind==='replay'?'replay':'stage',n=Math.min(9,Math.max(1,parseInt(v.n)||1));
     el.innerHTML='<div class="acard"><b>Что показывать в углу сайта</b>'
-      +'<p><select id="sk" aria-label="Что показывать в углу"><option value="stage"'+(kind==='stage'?' selected':'')+'>Этап (номер и название)</option><option value="replay"'+(kind==='replay'?' selected':'')+'>Последний реплей</option><option value="premiere"'+(kind==='premiere'?' selected':'')+'>Премьера</option></select></p>'
+      +'<p class="text">Плеер премьеры или стрима включается автоматически: он живёт в разделе «Голосование», когда голосование завершено, указана ссылка и победители ещё не объявлены.</p>'
+      +'<p><select id="sk" aria-label="Что показывать в углу"><option value="stage"'+(kind==='stage'?' selected':'')+'>Этап (номер и название)</option><option value="replay"'+(kind==='replay'?' selected':'')+'>Последний реплей</option></select></p>'
       +'<div id="sStage"'+(kind==='stage'?'':' hidden')+'><p>В углу будет написано "Этап N · название".</p><p><select id="sn" aria-label="Номер этапа">'+STAGES.map(x=>'<option value="'+x[0]+'"'+(x[0]===n?' selected':'')+'>'+x[0]+'. '+esc(x[1])+'</option>').join('')+'</select></p><p><input id="st" value="'+esc(v.name||(STAGES.find(x=>x[0]===n)||STAGES[0])[1])+'" placeholder="Название этапа" maxlength="60"></p></div>'
       +'<div id="sRep"'+(kind==='replay'?'':' hidden')+'><p class="text">В углу появится "Последний реплей" с названием самого нового реплея. Нажатие откроет его на странице "Реплеи". Если реплеев пока нет, останется просто "Последний реплей".</p></div>'
-      +'<div id="sPrem"'+(kind==='premiere'?'':' hidden')+'><p class="text">На главной появится медиаплеер премьеры, а надпись в углу откроет его. Подойдёт ссылка на YouTube или прямая ссылка на видео (.mp4, .webm).</p><p><input id="spt" value="'+esc(v.ptitle||'Премьера')+'" placeholder="Надпись (например, Премьера · 10 января)" maxlength="60"></p><p><input id="su" value="'+esc(v.url||'')+'" placeholder="Ссылка на YouTube или видео (.mp4, .webm)" maxlength="300"></p></div>'
       +'<p class="text" id="sm2"></p><button class="btn" id="ss">Сохранить</button></div>';
-    const sync=()=>{const k=$('#sk').value;$('#sStage').hidden=k!=='stage';$('#sRep').hidden=k!=='replay';$('#sPrem').hidden=k!=='premiere'};
+    const sync=()=>{const k=$('#sk').value;$('#sStage').hidden=k!=='stage';$('#sRep').hidden=k!=='replay'};
     $('#sk').onchange=sync;
     $('#sn').onchange=()=>{$('#st').value=STAGES.find(x=>x[0]===+$('#sn').value)[1]};
     $('#ss').onclick=async()=>{
-      const k=$('#sk').value,name=$('#st').value.trim().slice(0,60),ptitle=$('#spt').value.trim().slice(0,60)||'Премьера',url=$('#su').value.trim().slice(0,300);
-      if(url&&!/^https?:\/\//i.test(url)){$('#sm2').textContent='Ссылка должна начинаться с http:// или https://';return}
-      try{await FS.setDoc(ref('settings','stage'),{kind:k,n:+$('#sn').value,name,ptitle,url,updated:FS.serverTimestamp()});$('#sm2').textContent='Сохранено.'}
+      const k=$('#sk').value,name=$('#st').value.trim().slice(0,60);
+      try{await FS.setDoc(ref('settings','stage'),{kind:k,n:+$('#sn').value,name,updated:FS.serverTimestamp()});$('#sm2').textContent='Сохранено.'}
       catch(err){$('#sm2').textContent='Не получилось: '+err.message}
     };
   }catch(e){denied()}
 }
 let onlineTimer=0;
-const PAGES={home:'Главная',nominations:'Номинации',nomination:'Страница номинации',replays:'Реплеи',apply:'Подача заявки',rules:'Правила'};
+const PAGES={home:'Главная',nominations:'Номинации',nomination:'Страница номинации',voting:'Голосование',replays:'Реплеи',apply:'Подача заявки',rules:'Правила',admin:'Админка'};
 async function online(){
   const el=$('#tab');el.innerHTML='Загрузка…';
   const draw=async()=>{
@@ -377,7 +414,7 @@ async function online(){
       const by={};s.docs.forEach(d=>{const p=String(d.data().p||'');by[p]=(by[p]||0)+1});
       const rows=Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([p,n])=>'<li>'+esc(PAGES[p]||p||'-')+': <b>'+n+'</b></li>').join('');
       const t=new Date().toLocaleTimeString('ru-RU');
-      el.innerHTML='<div class="acard"><b>Сейчас на сайте</b><p style="font-size:2.4rem;margin:.4rem 0">'+s.docs.length+'</p><p class="text">Да.</p>'+(rows?'<ul class="rdates">'+rows+'</ul>':'<p class="text">Сейчас никого.</p>')+'<p class="text">Обновлено в '+t+'. квер лох.</p><div class="bar"><button class="btn" id="orf">Обновить</button><button class="btn ghost" id="ocl">Удалить старые записи (старше суток)</button></div><p class="text" id="om"></p></div>';
+      el.innerHTML='<div class="acard"><b>Сейчас на сайте</b><p style="font-size:2.4rem;margin:.4rem 0">'+s.docs.length+'</p><p class="text">Обновляется автоматически.</p>'+(rows?'<ul class="rdates">'+rows+'</ul>':'<p class="text">Сейчас никого.</p>')+'<p class="text">Обновлено в '+t+'.</p><div class="bar"><button class="btn" id="orf">Обновить</button><button class="btn ghost" id="ocl">Удалить старые записи (старше суток)</button></div><p class="text" id="om"></p></div>';
       $('#orf').onclick=draw;
       $('#ocl').onclick=async function(){this.disabled=true;try{const o=await FS.getDocs(FS.query(col('presence'),FS.where('t','<',FS.Timestamp.fromMillis(Date.now()-864e5)),FS.limit(300)));for(const d of o.docs)await FS.deleteDoc(d.ref);$('#om').textContent='Удалено записей: '+o.docs.length+(o.docs.length===300?'. Нажми ещё раз, чтобы удалить остальные.':'.')}catch(err){$('#om').textContent='Не получилось: '+err.message}this.disabled=false}
     }catch(e){denied()}
