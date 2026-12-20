@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=60';
+import {ready,db,auth,FS,AU} from './fb.js?v=61';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
