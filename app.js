@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=61';
+import {ready,db,auth,FS,AU} from './fb.js?v=62';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -110,7 +110,7 @@ const withTimeout=(p,ms=LIVE_MS)=>new Promise((res,rej)=>{const t=setTimeout(()=
 const cacheAll=k=>{try{const v=JSON.parse(sessionStorage.getItem('mpc_'+k)||'null');return v&&v.d!=null?v:null}catch(e){return null}};
 const cacheGet=(k,ttl=120000)=>{const v=cacheAll(k);return v&&Date.now()-v.t<ttl?v.d:null};
 const cacheSet=(k,d)=>{try{sessionStorage.setItem('mpc_'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}};
-const CAT_VER=60;
+const CAT_VER=61;
 let CATALOG=null;
 const catLocalGet=()=>{try{const v=JSON.parse(localStorage.getItem('mp_catalog')||'null');return v&&Array.isArray(v.entries)&&v.entries.length?v:null}catch(e){return null}};
 const catLocalSet=d=>{try{localStorage.setItem('mp_catalog',JSON.stringify(d))}catch(e){}};
@@ -190,9 +190,18 @@ async function fetchLiveEntries(){
   }
   return out;
 }
+// Ручные правки номинаций поверх Firestore (база не меняется, правится только здесь)
+const NOMS_FIX={
+  Mlc86eOvPcUI4WeqhTeXBTpfuPh1_1:['best']
+};
+const applyNomsFix=o=>{
+  const add=NOMS_FIX[o.id];
+  if(add&&add.length){const cur=Array.isArray(o.noms)?o.noms:[];o.noms=[...new Set([...cur,...add])]}
+  return o;
+};
 async function getEntries(){
   const c=cacheGet('entries60',60000);
-  if(Array.isArray(c)&&c.length)return c;
+  if(Array.isArray(c)&&c.length)return c.map(applyNomsFix);
   const old=cacheAll('entries60'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
   const cat=await getCatalog();
   const shots=cat.shots||{},sigs=cat.shotsSig||{},shotsReady=cat.ok!==false&&Object.keys(shots).length>0;
@@ -216,6 +225,7 @@ async function getEntries(){
     });
   }else out=stale||[];
   out.forEach(o=>{if(!Array.isArray(o.imgs))o.imgs=[]});
+  out=out.map(applyNomsFix);
   if(out.length)cacheSet('entries60',out);
   return out.length?out:(stale||[]);
 }
