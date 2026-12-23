@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=61';
+import {ready,db,auth,FS,AU} from './fb.js?v=63';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -105,12 +105,12 @@ const mergeNoms=live=>{
   });
 };
 try{sessionStorage.removeItem('mpc_entries')}catch(e){}
-const LIVE_MS=4200;
+const LIVE_MS=6000;
 const withTimeout=(p,ms=LIVE_MS)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);Promise.resolve(p).then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
 const cacheAll=k=>{try{const v=JSON.parse(sessionStorage.getItem('mpc_'+k)||'null');return v&&v.d!=null?v:null}catch(e){return null}};
 const cacheGet=(k,ttl=120000)=>{const v=cacheAll(k);return v&&Date.now()-v.t<ttl?v.d:null};
 const cacheSet=(k,d)=>{try{sessionStorage.setItem('mpc_'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}};
-const CAT_VER=60;
+const CAT_VER=63;
 let CATALOG=null;
 const catLocalGet=()=>{try{const v=JSON.parse(localStorage.getItem('mp_catalog')||'null');return v&&Array.isArray(v.entries)&&v.entries.length?v:null}catch(e){return null}};
 const catLocalSet=d=>{try{localStorage.setItem('mp_catalog',JSON.stringify(d))}catch(e){}};
@@ -174,12 +174,21 @@ async function fetchLiveEntries(){
   if(!ready||!apiKey||!projectId)return [];
   const base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(projectId)+'/databases/(default)/documents/entries';
   const mask=['name','author','noms','link','desc','imgv'].map(f=>'mask.fieldPaths='+f).join('&');
+  const getJson=async url=>{
+    let lastErr=null;
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        const r=await withTimeout(fetch(url,{cache:'no-store'}));
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        return await withTimeout(r.json());
+      }catch(e){lastErr=e}
+    }
+    throw lastErr||new Error('live fetch failed');
+  };
   const out=[];let token='',pages=0;
   while(pages++<10){
     const url=base+'?'+mask+'&pageSize=300&key='+encodeURIComponent(apiKey)+(token?'&pageToken='+encodeURIComponent(token):'');
-    const r=await withTimeout(fetch(url,{cache:'no-store'}));
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await withTimeout(r.json());
+    const j=await getJson(url);
     (j.documents||[]).forEach(d=>{
       const o={id:String(d.name||'').split('/').pop()},f=d.fields||{};
       for(const k in f)o[k]=fsVal(f[k]);
@@ -191,9 +200,9 @@ async function fetchLiveEntries(){
   return out;
 }
 async function getEntries(){
-  const c=cacheGet('entries60',60000);
+  const c=cacheGet('entries63',60000);
   if(Array.isArray(c)&&c.length)return c;
-  const old=cacheAll('entries60'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
+  const old=cacheAll('entries63'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
   const cat=await getCatalog();
   const shots=cat.shots||{},sigs=cat.shotsSig||{},shotsReady=cat.ok!==false&&Object.keys(shots).length>0;
   let out=[];
@@ -209,14 +218,16 @@ async function getEntries(){
       return o;
     });
     if(need.length)await Promise.all(need.map(x=>hydrateEntry(x.o,x.sh)));
+  }else if(stale){
+    out=stale;
   }else if(Array.isArray(cat.entries)&&cat.entries.length){
     out=cat.entries.map(e=>{
       const o={...e},sh=Array.isArray(shots[o.id])?shots[o.id]:[];
       o.imgs=sh.length?absShots(sh):entryImgs(e);o._static=true;return o;
     });
-  }else out=stale||[];
+  }
   out.forEach(o=>{if(!Array.isArray(o.imgs))o.imgs=[]});
-  if(out.length)cacheSet('entries60',out);
+  if(out.length)cacheSet('entries63',out);
   return out.length?out:(stale||[]);
 }
 let resFetch=null;
