@@ -791,3 +791,11 @@ html.prem-lock,body.prem-lock{overflow:hidden!important;height:100%}
 .ctable th,.ctable td{padding:.5rem .7rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 .ctable th{color:var(--mute);font-weight:500;white-space:nowrap}
 .ctable tr.warn td:first-child{border-left:4px solid #ff8a8a}
+
+main.noreps{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:70vh;padding-top:3rem}
+.noreps h1{font:400 clamp(2.4rem,9vw,6.5rem)/1.08 var(--f1);max-width:12ch;margin:0;color:var(--tx);text-shadow:.07em .07em 0 #5a3d00;text-wrap:balance}
+.noreps p{font:clamp(1.1rem,3vw,1.6rem)/1.4 var(--f2);color:var(--mute);margin:2rem 0 1.4rem}
+.noreps-tg{font:clamp(1.5rem,5vw,2.4rem) var(--f1);text-decoration:none;color:var(--ink);background:var(--acc);padding:.6em 1.2em;box-shadow:8px 8px 0 #5a3d00;transition:transform .1s,box-shadow .1s}
+.noreps-tg:hover{transform:translate(3px,3px);box-shadow:5px 5px 0 #5a3d00}
+.noreps-tg:active{transform:translate(8px,8px);box-shadow:0 0 0 #5a3d00}
+.noreps-tg:focus-visible{outline:3px solid var(--tx);outline-offset:4px}

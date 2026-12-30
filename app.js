@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=65';
+import {ready,db,auth,FS,AU} from './fb.js?v=66';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -741,27 +741,7 @@ async function getReplayMap(){
   repMapP=(async()=>{try{const sn=await withTimeout(FS.getDocs(FS.collection(db,'replays')));const m={};sn.docs.forEach(d=>{const r=d.data();if(r&&r.entry&&ytId('https://youtu.be/'+r.vid))m[r.entry]={vid:r.vid,title:r.title||''}});return m}catch(e){return null}})();
   return repMapP;
 }
-const repBadge=(e,m)=>{if(!m)return'';const r=m[e.id];return r?`<a class="rbadge" href="replays.html?r=${encodeURIComponent(r.vid)}">&#9654; Смотреть реплей</a>`:`<a class="rbadge no" href="replays.html#norep">Реплей не записан</a>`};
-if(page==='replays'){
-  const box=$('#rep');
-  const open=r=>{const m=document.createElement('div');m.className='mdl rm';m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true"><div class="rframe"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.vid)}?autoplay=1&rel=0" title="${esc(r.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><b>${esc(r.title)}</b><div class="bar"><a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(r.vid)}" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a><button class="btn" type="button" id="rx">Закрыть</button></div></div>`;document.body.appendChild(m);const x=()=>{m.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')x()};document.addEventListener('keydown',kd);m.querySelector('#rx').onclick=x;m.onclick=e=>{if(e.target===m)x()}};
-  let repOpened=false;const repOpenVid=new URLSearchParams(location.search).get('r')||'';
-  const ent0=await getEntries().catch(()=>[]);
-  const emap={};ent0.forEach(e=>{emap[e.id]=e.name});
-  const fins=ent0.filter(e=>Array.isArray(e.noms)&&e.noms.length);
-  let norep=document.getElementById('norep'),norepSeen=false;
-  if(!norep){norep=document.createElement('section');norep.id='norep';norep.className='norep';box.after(norep)}
-  const drawNorep=l=>{
-    const got=new Set(l.map(r=>r.entry).filter(Boolean)),miss=fins.filter(e=>!got.has(e.id));
-    norep.hidden=!miss.length;
-    if(!miss.length){norep.innerHTML='';return}
-    norep.innerHTML=`<div class="norep-top"><div class="norep-ico" aria-hidden="true">:(</div><div><h3>Мы прошли вашу карту, но реплей не записали</h3><p>По всем вопросам пишите в Telegram: <a href="https://t.me/medelemba" target="_blank" rel="noopener noreferrer">@medelemba</a></p></div></div><p class="norep-h">Карты без реплея: ${miss.length}</p><div class="norep-list">${miss.map(e=>`<span class="norep-chip">${esc(e.name)}</span>`).join('')}</div>`;
-    if(location.hash==='#norep'&&!norepSeen){norepSeen=true;setTimeout(()=>norep.scrollIntoView({behavior:'smooth',block:'start'}),250)}
-  };
-  const draw=l=>{box.innerHTML=l.length?l.map((r,i)=>`<button class="rcard" type="button" data-i="${i}"><span class="rimg"><img src="${esc(imgOk(r.thumb)?r.thumb:ytThumb(r.vid))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><i class="rplay" aria-hidden="true"></i></span><span class="rt">${esc(r.title)}</span>${r.entry&&emap[r.entry]?`<span class="rmap">${esc(emap[r.entry])}</span>`:''}</button>`).join(''):'<div class="text"><p>Реплеев пока нет. Загляни сюда позже.</p></div>';box.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>open(l[+b.dataset.i]));drawNorep(l);if(repOpenVid&&!repOpened){const r=l.find(x=>x.vid===repOpenVid);if(r){repOpened=true;open(r);try{history.replaceState(null,'',location.pathname)}catch(e){}}}};
-  if(!ready)draw([]);
-  else try{FS.onSnapshot(FS.query(FS.collection(db,'replays'),FS.orderBy('created','desc')),sn=>draw(sn.docs.map(d=>d.data()).filter(r=>ytId('https://youtu.be/'+r.vid)&&r.title)),()=>draw([]))}catch(e){draw([])}
-}
+const repBadge=()=>'';
 if(page==='nominations'){
   const [noms0,ent,prem0,resData]=await Promise.all([getNoms(),getEntries(),getPremiere(),getResults()]);
   let res0=resData||{};
