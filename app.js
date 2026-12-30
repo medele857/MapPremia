@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=63';
+import {ready,db,auth,FS,AU} from './fb.js?v=65';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -291,7 +291,7 @@ setScale(sc);
 const FX=true;
 
 const links=[['index.html','Главная','home'],['nominations.html','Номинации','nominations'],['replays.html','Реплеи','replays'],['apply.html','Подать заявку','apply'],['rules.html','Правила','rules']];
-const cur=page==='nomination'?'nominations':page;
+const cur=page==='nomination'?'nominations':page==='myvotes'?'voting':page;
 document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html"><img src="favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:10px"><span>МапПремия</span></a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
 <div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
 $('#sm').onclick=()=>setScale(sc-10);$('#sp').onclick=()=>setScale(sc+10);$('#sv').onclick=()=>setScale(100);setScale(sc);
@@ -734,11 +734,31 @@ if(ready&&page!=='admin'){
   const ping=()=>{if(document.hidden||Date.now()-last<30000)return;last=Date.now();FS.setDoc(FS.doc(db,'presence',sid),{t:FS.serverTimestamp(),p:String(page||'').slice(0,20)}).catch(()=>{})};
   ping();setInterval(ping,120000);document.addEventListener('visibilitychange',ping);
 }
+let repMapP=null;
+async function getReplayMap(){
+  if(!ready)return null;
+  if(repMapP)return repMapP;
+  repMapP=(async()=>{try{const sn=await withTimeout(FS.getDocs(FS.collection(db,'replays')));const m={};sn.docs.forEach(d=>{const r=d.data();if(r&&r.entry&&ytId('https://youtu.be/'+r.vid))m[r.entry]={vid:r.vid,title:r.title||''}});return m}catch(e){return null}})();
+  return repMapP;
+}
+const repBadge=(e,m)=>{if(!m)return'';const r=m[e.id];return r?`<a class="rbadge" href="replays.html?r=${encodeURIComponent(r.vid)}">&#9654; Смотреть реплей</a>`:`<a class="rbadge no" href="replays.html#norep">Реплей не записан</a>`};
 if(page==='replays'){
   const box=$('#rep');
   const open=r=>{const m=document.createElement('div');m.className='mdl rm';m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true"><div class="rframe"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.vid)}?autoplay=1&rel=0" title="${esc(r.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><b>${esc(r.title)}</b><div class="bar"><a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(r.vid)}" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a><button class="btn" type="button" id="rx">Закрыть</button></div></div>`;document.body.appendChild(m);const x=()=>{m.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')x()};document.addEventListener('keydown',kd);m.querySelector('#rx').onclick=x;m.onclick=e=>{if(e.target===m)x()}};
   let repOpened=false;const repOpenVid=new URLSearchParams(location.search).get('r')||'';
-  const draw=l=>{box.innerHTML=l.length?l.map((r,i)=>`<button class="rcard" type="button" data-i="${i}"><span class="rimg"><img src="${esc(imgOk(r.thumb)?r.thumb:ytThumb(r.vid))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><i class="rplay" aria-hidden="true"></i></span><span class="rt">${esc(r.title)}</span></button>`).join(''):'<div class="text"><p>Реплеев пока нет. Загляни сюда позже.</p></div>';box.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>open(l[+b.dataset.i]));if(repOpenVid&&!repOpened){const r=l.find(x=>x.vid===repOpenVid);if(r){repOpened=true;open(r);try{history.replaceState(null,'',location.pathname)}catch(e){}}}};
+  const ent0=await getEntries().catch(()=>[]);
+  const emap={};ent0.forEach(e=>{emap[e.id]=e.name});
+  const fins=ent0.filter(e=>Array.isArray(e.noms)&&e.noms.length);
+  let norep=document.getElementById('norep'),norepSeen=false;
+  if(!norep){norep=document.createElement('section');norep.id='norep';norep.className='norep';box.after(norep)}
+  const drawNorep=l=>{
+    const got=new Set(l.map(r=>r.entry).filter(Boolean)),miss=fins.filter(e=>!got.has(e.id));
+    norep.hidden=!miss.length;
+    if(!miss.length){norep.innerHTML='';return}
+    norep.innerHTML=`<div class="norep-top"><div class="norep-ico" aria-hidden="true">:(</div><div><h3>Мы прошли вашу карту, но реплей не записали</h3><p>По всем вопросам пишите в Telegram: <a href="https://t.me/medelemba" target="_blank" rel="noopener noreferrer">@medelemba</a></p></div></div><p class="norep-h">Карты без реплея: ${miss.length}</p><div class="norep-list">${miss.map(e=>`<span class="norep-chip">${esc(e.name)}</span>`).join('')}</div>`;
+    if(location.hash==='#norep'&&!norepSeen){norepSeen=true;setTimeout(()=>norep.scrollIntoView({behavior:'smooth',block:'start'}),250)}
+  };
+  const draw=l=>{box.innerHTML=l.length?l.map((r,i)=>`<button class="rcard" type="button" data-i="${i}"><span class="rimg"><img src="${esc(imgOk(r.thumb)?r.thumb:ytThumb(r.vid))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><i class="rplay" aria-hidden="true"></i></span><span class="rt">${esc(r.title)}</span>${r.entry&&emap[r.entry]?`<span class="rmap">${esc(emap[r.entry])}</span>`:''}</button>`).join(''):'<div class="text"><p>Реплеев пока нет. Загляни сюда позже.</p></div>';box.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>open(l[+b.dataset.i]));drawNorep(l);if(repOpenVid&&!repOpened){const r=l.find(x=>x.vid===repOpenVid);if(r){repOpened=true;open(r);try{history.replaceState(null,'',location.pathname)}catch(e){}}}};
   if(!ready)draw([]);
   else try{FS.onSnapshot(FS.query(FS.collection(db,'replays'),FS.orderBy('created','desc')),sn=>draw(sn.docs.map(d=>d.data()).filter(r=>ytId('https://youtu.be/'+r.vid)&&r.title)),()=>draw([]))}catch(e){draw([])}
 }
@@ -782,7 +802,7 @@ if(page==='nominations'){
   if(ready)try{FS.onSnapshot(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')),sn=>{const l=mergeNoms(sn.docs.map(d=>({id:d.id,...d.data()})));wins=winnersOf(l,ent,res0);draw(l)},()=>{})}catch(e){}
 }
 if(page==='nomination'){
-  const [noms,ent,prem0]=await Promise.all([getNoms(),getEntries(),getPremiere()]);
+  const [noms,ent,prem0,rmap]=await Promise.all([getNoms(),getEntries(),getPremiere(),getReplayMap()]);
   const n=noms.find(x=>x.id===new URLSearchParams(location.search).get('id'))||noms[0];
   document.title=n.t+' - МапПремия';
   const seoDesc=n.d||'Номинация МапПремии 2026: участники, скриншоты карт, описания и голосование.';
@@ -837,7 +857,7 @@ if(page==='nomination'){
       return st==='paused'?'<button class="btn ghost" disabled>Пауза</button>':''};
     const arr=cnt?[...list].sort((x,y)=>(cnt[y.id]||0)-(cnt[x.id]||0)):list;
     curList=arr;
-    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=!!cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview${pics[0]?'':' noimg'}" type="button" data-index="${i}" aria-label="Открыть ${esc(e.name)}">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.img').classList.add('noimg');this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
+    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=!!cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview${pics[0]?'':' noimg'}" type="button" data-index="${i}" aria-label="Открыть ${esc(e.name)}">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.img').classList.add('noimg');this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${repBadge(e,rmap)}${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
      :'<p class="text">Участников пока нет.</p>';
     $('#grid').classList.remove('has-hover');
     const hl=location.hash.startsWith('#e-')&&document.getElementById(location.hash.slice(1));if(hl){hl.classList.add('hl');if(first)hl.scrollIntoView({block:'center'})}
@@ -1089,6 +1109,37 @@ if(page==='voting'){
   },()=>{})}catch(e){}
   if(!ready)draw();
 }
+if(page==='myvotes'){
+  const box=$('#mv');
+  const [noms,ent]=await Promise.all([getNoms(),getEntries()]);
+  const byId=Object.fromEntries(ent.map(e=>[e.id,e]));
+  let u=null,votes={},loaded=false;
+  const draw=()=>{
+    if(!ready){box.innerHTML='<p class="text">Голосование пока не подключено.</p>';return}
+    if(!u){box.innerHTML='<div class="panel auth"><h3>Сначала войди</h3><p>Чтобы увидеть свои голоса, войди через Google тем же аккаунтом, которым голосовал.</p><button class="btn" id="gin" type="button">Войти через Google</button></div>';$('#gin').onclick=signInGoogle;return}
+    if(!loaded){box.innerHTML='<p class="text">Загрузка…</p>';return}
+    const open=vState==='open',done=noms.filter(n=>votes[n.id]).length;
+    const note=vState==='idle'?'Голосование ещё не началось.':vState==='paused'?'Голосование приостановлено, менять голоса пока нельзя.':vState==='closed'?'Голосование закончено, голоса изменить нельзя.':'';
+    const row=n=>{
+      const ic=iconOf(n),id=votes[n.id],e=id?byId[id]:null;
+      const val=e?`<span class="mvmap">${esc(e.name)}</span><span class="mvauth">${esc(e.author||'')}</span>`:id?'<span class="mvno">Эта карта больше не участвует в номинации</span>':'<span class="mvno">Голоса пока нет</span>';
+      const lbl=open?(id?'Сменить голос':'Проголосовать'):'Открыть номинацию';
+      return `<div class="mvrow${e?' ok':''}"><div class="mvn">${ic?`<img src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<b>${esc(n.t)}</b></div><div class="mvv">${val}</div><a class="btn ghost" href="nomination.html?id=${encodeURIComponent(n.id)}">${lbl}</a></div>`;
+    };
+    box.innerHTML=`<p class="who">Ты вошёл как <b>${esc(u.email)}</b> <button class="btn ghost" id="gout" type="button">Выйти</button></p><div class="panel mvsum"><b>Проголосовано: ${done} из ${noms.length}</b><div class="mvbar" role="progressbar" aria-valuemin="0" aria-valuemax="${noms.length}" aria-valuenow="${done}"><i style="width:${noms.length?Math.round(done/noms.length*100):0}%"></i></div>${note?`<p class="text">${note}</p>`:''}</div><div class="mvlist">${noms.map(row).join('')}</div>`;
+    $('#gout').onclick=()=>AU.signOut(auth);
+  };
+  draw();
+  if(ready){
+    onVoting(()=>draw());
+    AU.onAuthStateChanged(auth,async x=>{
+      u=x;votes={};loaded=false;draw();
+      if(!u)return;
+      try{const sn=await FS.getDocs(FS.query(FS.collection(db,'votes'),FS.where('uid','==',u.uid)));sn.docs.forEach(d=>{const v=d.data();if(v&&v.nom)votes[v.nom]=v.entry})}catch(e){}
+      loaded=true;draw();
+    });
+  }
+}
 if(page==='apply'){
   const noms=await getNoms();
   $('#formNoms').innerHTML=noms.map(n=>{const ic=iconOf(n);return `<label class="ncard"><input type="checkbox" name="noms" value="${esc(n.id)}">${ic?`<img src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<span>${esc(n.t)}</span></label>`}).join('');
@@ -1150,8 +1201,9 @@ if(page==='apply'){
 
 if(page==='home'){
   const [noms,ent,prem0,resData]=await Promise.all([getNoms(),getEntries(),getPremiere(),getResults()]);
-  const authors=new Set(ent.map(e=>String(e.author||'').trim().toLowerCase()).filter(Boolean)).size;
-  const items=[[noms.length,'номинаций'],[ent.length,'карт'],[authors,'авторов']].filter(x=>x[0]>0);
+  const entV=ent.filter(e=>!Array.isArray(e.noms)||e.noms.length);
+  const authors=new Set(entV.map(e=>String(e.author||'').trim().toLowerCase()).filter(Boolean)).size;
+  const items=[[noms.length,'номинаций'],[entV.length,'карт'],[authors,'авторов']].filter(x=>x[0]>0);
   $('#stats').innerHTML=items.map(([v,l])=>`<div><b data-v="${v}">0</b><span>${l}</span></div>`).join('');
   syncStageBar();updateHeroCta();
   let prem=prem0||{announced:false},res=resData||{};

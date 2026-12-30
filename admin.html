@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=63"><link rel="icon" href="favicon.ico?v=63" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=63"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=63"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=63"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=65"><link rel="icon" href="favicon.ico?v=65" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=65"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=65"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=65"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
 <script type="module">
-import {ready,db,auth,FS,AU} from './fb.js?v=63';
-import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=63';
+import {ready,db,auth,FS,AU} from './fb.js?v=65';
+import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=65';
 const $=s=>document.querySelector(s),box=$('#box'),LBL={new:'Новая',approved:'Одобрена',rejected:'Отклонена'};
 const col=n=>FS.collection(db,n),ref=(n,i)=>FS.doc(db,n,i);
 const shrink=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,600/im.naturalWidth),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.75))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
@@ -161,10 +161,10 @@ else{
   AU.onAuthStateChanged(auth,u=>{if(!u)login();else start(u)});
 }
 function start(u){
-  box.innerHTML='<p class="text">Вы вошли как '+esc(u.email)+' <button class="btn ghost" id="out">Выйти</button></p><div class="tabs"><button class="btn" data-t="apps">Заявки</button><button class="btn ghost" data-t="noms">Номинации</button><button class="btn ghost" data-t="people">Участники</button><button class="btn ghost" data-t="vote">Голосование</button><button class="btn ghost" data-t="reps">Реплеи</button><button class="btn ghost" data-t="stage">Угол сайта</button><button class="btn ghost" data-t="look">Фон</button></div><div id="tab"></div>';
+  box.innerHTML='<p class="text">Вы вошли как '+esc(u.email)+' <button class="btn ghost" id="out">Выйти</button></p><div class="tabs"><button class="btn" data-t="apps">Заявки</button><button class="btn ghost" data-t="noms">Номинации</button><button class="btn ghost" data-t="people">Участники</button><button class="btn ghost" data-t="vote">Голосование</button><button class="btn ghost" data-t="cheat">Накрутка</button><button class="btn ghost" data-t="fin">Финалисты</button><button class="btn ghost" data-t="reps">Реплеи</button><button class="btn ghost" data-t="stage">Угол сайта</button><button class="btn ghost" data-t="look">Фон</button></div><div id="tab"></div>';
   $('#out').onclick=()=>AU.signOut(auth);
   const tabs=box.querySelectorAll('[data-t]');
-  const pick=b=>{clearInterval(onlineTimer);if(lookPaste){document.removeEventListener('paste',lookPaste);lookPaste=null}box.querySelectorAll('[data-t]').forEach(x=>x.className='btn ghost');b.className='btn';({apps,noms,people,vote,look,reps,stage,online})[b.dataset.t]()};
+  const pick=b=>{clearInterval(onlineTimer);if(lookPaste){document.removeEventListener('paste',lookPaste);lookPaste=null}box.querySelectorAll('[data-t]').forEach(x=>x.className='btn ghost');b.className='btn';({apps,noms,people,fin,vote,cheat,look,reps,stage,online})[b.dataset.t]()};
   tabs.forEach(b=>b.onclick=()=>pick(b));
   apps();
   FS.getDocs(FS.query(col('presence'),FS.limit(1))).then(()=>{const b=document.createElement('button');b.className='btn ghost';b.dataset.t='online';b.textContent='Онлайн';b.onclick=()=>pick(b);box.querySelector('.tabs').appendChild(b)}).catch(()=>{});
@@ -244,6 +244,102 @@ async function people(){
       b.disabled=true;
       const ok=await editEntry(id,name);
       if(ok)people();else b.disabled=false;
+    });
+  }catch(e){denied()}
+}
+const FIN_SUGGEST={"best": ["Mlc86eOvPcUI4WeqhTeXBTpfuPh1_1", "GI3qu08egCRMIHPVSit6sExzAZM2_1", "R5tCUHu3uDcmtWYYodgkXtLZrG03_1", "MaMk8Lxw25h5ayQiC59yysoduvW2_1", "ILdWZfWqkAcwA2KfSVxtKzHH9lJ3_1", "HjbfBhZkKhM0lOp0Zqt7n6JxaQn1_1"], "scary": ["34uAP1mb6Vfb8rRHrBx9W2uWtbf1_2", "ILdWZfWqkAcwA2KfSVxtKzHH9lJ3_1", "oWDNyUCTjIOBiIqcmQ2lC28FE4e2_1", "MaMk8Lxw25h5ayQiC59yysoduvW2_1", "8qp0wAZR1Vb34ruDnYtTIsLUmOE2_2", "z7k85f5tXLYtjAc0v6CC9E5UaWq1_1"], "story": ["34uAP1mb6Vfb8rRHrBx9W2uWtbf1_1", "GI3qu08egCRMIHPVSit6sExzAZM2_2", "Mlc86eOvPcUI4WeqhTeXBTpfuPh1_1", "R5tCUHu3uDcmtWYYodgkXtLZrG03_1", "Nxa1mpWobwUFYr9rHZflqzKbsvG2_3", "g0MzPRyNRmNotqle8yicGYkWdWH3_1"], "sound": ["GI3qu08egCRMIHPVSit6sExzAZM2_2", "z7k85f5tXLYtjAc0v6CC9E5UaWq1_1", "R5tCUHu3uDcmtWYYodgkXtLZrG03_1", "Mlc86eOvPcUI4WeqhTeXBTpfuPh1_1", "fcx0qmAAbKawKnNFrYwdolIupdi2_1", "ycZzlptvsYQveIg4UZplNxRksYj2_1"], "mode": ["GI3qu08egCRMIHPVSit6sExzAZM2_1", "Oux9n7BMMChpg7zZkKQT23jUTIz2_1", "z7k85f5tXLYtjAc0v6CC9E5UaWq1_1", "Nxa1mpWobwUFYr9rHZflqzKbsvG2_1", "ad3hdcpDCBfmxdjFsjY6FDjcEy72_1", "fcx0qmAAbKawKnNFrYwdolIupdi2_1"], "multi": ["GI3qu08egCRMIHPVSit6sExzAZM2_1", "ad3hdcpDCBfmxdjFsjY6FDjcEy72_1", "Oux9n7BMMChpg7zZkKQT23jUTIz2_1", "Nxa1mpWobwUFYr9rHZflqzKbsvG2_2", "wZoN8eLmGgTC5ZSAPfoWX4kEG792_2"], "funny": ["TQTfrE0bFSRkbWH02XMGlmZ0ETX2_1", "fA0QAucG6zYMCtNkCIVoQ5tlOOL2_2", "orzfaHiOS3ghr3sKQPZdRFNjrE63_1", "ILdWZfWqkAcwA2KfSVxtKzHH9lJ3_1", "GI3qu08egCRMIHPVSit6sExzAZM2_1"], "innovation": ["34uAP1mb6Vfb8rRHrBx9W2uWtbf1_2", "ycZzlptvsYQveIg4UZplNxRksYj2_1", "ILdWZfWqkAcwA2KfSVxtKzHH9lJ3_1", "fcx0qmAAbKawKnNFrYwdolIupdi2_2", "g0MzPRyNRmNotqle8yicGYkWdWH3_1"], "visuals": ["ILdWZfWqkAcwA2KfSVxtKzHH9lJ3_1", "fcx0qmAAbKawKnNFrYwdolIupdi2_1", "HjbfBhZkKhM0lOp0Zqt7n6JxaQn1_1", "GI3qu08egCRMIHPVSit6sExzAZM2_2", "ad3hdcpDCBfmxdjFsjY6FDjcEy72_1", "fcx0qmAAbKawKnNFrYwdolIupdi2_2"], "mechanics": ["HjbfBhZkKhM0lOp0Zqt7n6JxaQn1_1", "34uAP1mb6Vfb8rRHrBx9W2uWtbf1_2", "Mlc86eOvPcUI4WeqhTeXBTpfuPh1_1", "Nxa1mpWobwUFYr9rHZflqzKbsvG2_3", "z7k85f5tXLYtjAc0v6CC9E5UaWq1_1", "AU040EiYidfUW4xoZbSI6zDnRsr1_1"], "modded": ["R5tCUHu3uDcmtWYYodgkXtLZrG03_1", "MaMk8Lxw25h5ayQiC59yysoduvW2_1", "fcx0qmAAbKawKnNFrYwdolIupdi2_1", "fcx0qmAAbKawKnNFrYwdolIupdi2_2", "ad3hdcpDCBfmxdjFsjY6FDjcEy72_1", "24DVjjiZwxeIXynWYbwt1RH8gmI2_1"], "vanilla": ["34uAP1mb6Vfb8rRHrBx9W2uWtbf1_2", "Mlc86eOvPcUI4WeqhTeXBTpfuPh1_1", "HjbfBhZkKhM0lOp0Zqt7n6JxaQn1_1", "GI3qu08egCRMIHPVSit6sExzAZM2_2", "GI3qu08egCRMIHPVSit6sExzAZM2_1", "z7k85f5tXLYtjAc0v6CC9E5UaWq1_1"]};
+const FIN_N=6;
+async function fin(){
+  const el=$('#tab');el.innerHTML='Загрузка…';
+  try{
+    const [es,ns]=await Promise.all([FS.getDocs(col('entries')),FS.getDocs(FS.query(col('nominations'),FS.orderBy('order')))]);
+    const nd=ns.docs.filter(d=>!HIDDEN_NOMS.has(d.id));
+    const list=nd.length?nd.map(d=>({id:d.id,t:d.data().t})):DEFAULT.filter(n=>!HIDDEN_NOMS.has(n.id)).map(n=>({id:n.id,t:n.t}));
+    const E=es.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(x.name||'').localeCompare(String(y.name||''),'ru'));
+    const orig=e=>Array.isArray(e.nomsAll)&&e.nomsAll.length?e.nomsAll:(Array.isArray(e.noms)?e.noms:[]);
+    const sec=n=>{
+      const cands=E.filter(e=>orig(e).includes(n.id));
+      return '<div class="acard acx" data-n="'+esc(n.id)+'"><button class="acx-h" type="button" aria-expanded="false"><b>'+esc(n.t)+'</b><span class="acx-sub">кандидатов: '+cands.length+'</span><span class="acx-meta" data-cnt>0</span><svg class="aar accar" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button><div class="acx-b" hidden><div class="chips">'
+        +(cands.map(e=>'<label class="chip"><input type="checkbox" data-e="'+esc(e.id)+'" data-n="'+esc(n.id)+'"'+((e.noms||[]).includes(n.id)?' checked':'')+'>'+esc(e.name)+' <small>'+esc(e.author||'')+'</small></label>').join('')||'<span class="text">Карт нет.</span>')
+        +'</div></div></div>';
+    };
+    el.innerHTML='<div class="acard"><b>Финалисты</b><p class="text">В каждой номинации оставь галочки только у финалистов (нужно '+FIN_N+') и нажми «Сохранить всё». Карты без галочки исчезнут из этой номинации на сайте, но не удалятся: всё можно вернуть кнопкой «Вернуть как было».</p><div class="bar"><button class="btn ghost" id="fsug">Подставить готовый список</button><button class="btn" id="fsave">Сохранить всё</button><button class="btn ghost" id="fres">Вернуть как было</button></div><p class="text" id="fmsg"></p></div>'+list.map(sec).join('');
+    const msg=t=>$('#fmsg').textContent=t;
+    const cbs=[...el.querySelectorAll('input[data-e]')];
+    const count=()=>el.querySelectorAll('.acx[data-n]').forEach(c=>{const k=c.querySelectorAll('input:checked').length,m=c.querySelector('[data-cnt]');m.textContent=k+' из '+FIN_N;m.style.color=k===FIN_N?'':'#ff8a8a'});
+    el.querySelectorAll('.acx[data-n]').forEach(c=>{const h=c.querySelector('.acx-h'),b=c.querySelector('.acx-b');h.onclick=()=>{const o=c.classList.toggle('open');b.hidden=!o;h.setAttribute('aria-expanded',String(o))}});
+    cbs.forEach(x=>x.onchange=count);count();
+    $('#fsug').onclick=()=>{cbs.forEach(x=>{const s=FIN_SUGGEST[x.dataset.n];if(s)x.checked=s.includes(x.dataset.e)});count();msg('Галочки расставлены по готовому списку. Проверь и нажми «Сохранить всё».')};
+    $('#fsave').onclick=async function(){
+      const bad=list.filter(n=>{const k=el.querySelectorAll('input[data-n="'+n.id+'"]:checked').length;return k!==FIN_N});
+      if(bad.length&&!confirm('Не везде выбрано ровно '+FIN_N+' ('+bad.map(n=>n.t).join(', ')+'). Всё равно сохранить?'))return;
+      this.disabled=true;let done=0,fail=0;
+      for(const e of E){
+        const o=orig(e),n2=o.filter(n=>{const x=cbs.find(c=>c.dataset.e===e.id&&c.dataset.n===n);return x?x.checked:true});
+        const same=n2.length===(e.noms||[]).length&&n2.every(n=>(e.noms||[]).includes(n));
+        if(same&&Array.isArray(e.nomsAll))continue;
+        msg('Сохраняю… '+(done+fail+1));
+        try{await FS.updateDoc(ref('entries',e.id),{noms:n2,nomsAll:o});done++}catch(err){fail++}
+      }
+      this.disabled=false;msg('Готово. Изменено карт: '+done+(fail?'. Не получилось: '+fail:'')+'. На сайте обновится в течение минуты.');
+      if(!fail)fin();
+    };
+    $('#fres').onclick=async function(){
+      if(!confirm('Вернуть всем картам исходные номинации из заявок?'))return;
+      this.disabled=true;let k=0;
+      for(const e of E){if(Array.isArray(e.nomsAll)&&e.nomsAll.length){try{await FS.updateDoc(ref('entries',e.id),{noms:e.nomsAll});k++}catch(err){}}}
+      this.disabled=false;msg('Возвращено карт: '+k+'.');fin();
+    };
+  }catch(e){denied()}
+}
+async function cheat(){
+  const el=$('#tab');el.innerHTML='Загрузка…';
+  try{
+    const [vs,es]=await Promise.all([FS.getDocs(col('votes')),FS.getDocs(col('entries'))]);
+    const EN={};es.docs.forEach(d=>{EN[d.id]={name:String(d.data().name||d.id),author:String(d.data().author||'')}});
+    const tm=v=>v.created&&typeof v.created.toMillis==='function'?v.created.toMillis():0;
+    const V=vs.docs.map(d=>({id:d.id,...d.data()})).filter(v=>v.uid&&v.nom&&v.entry);
+    const byU=new Map(),byE=new Map();
+    V.forEach(v=>{(byU.get(v.uid)||byU.set(v.uid,[]).get(v.uid)).push(v);(byE.get(v.entry)||byE.set(v.entry,[]).get(v.entry)).push(v)});
+    const WIN=600000;
+    const base=byU.size?[...byU.values()].filter(a=>a.length===1).length/byU.size:0;
+    const pct=x=>Math.round(x*100)+'%';
+    const rowsE=[...byE.entries()].map(([id,a])=>{
+      const ts=a.map(tm).filter(Boolean).sort((x,y)=>x-y);
+      let peak=0,j=0;
+      for(let i=0;i<ts.length;i++){while(ts[i]-ts[j]>WIN)j++;peak=Math.max(peak,i-j+1)}
+      const n=a.length,solo=a.filter(v=>byU.get(v.uid).length===1).length/n,flags=[];
+      if(n>=10&&peak/n>=.5)flags.push('Больше половины голосов пришло за 10 минут');
+      if(n>=10&&solo>=Math.max(.7,base+.3))flags.push('Большинство проголосовавших голосовали только за эту карту');
+      return {id,name:(EN[id]||{name:id}).name,n,peak,solo,flags};
+    }).sort((x,y)=>y.flags.length-x.flags.length||y.n-x.n);
+    const rowsU=[];
+    byU.forEach((a,uid)=>{
+      if(a.length<4)return;
+      const ts=a.map(tm).filter(Boolean).sort((x,y)=>x-y),flags=[];
+      if(ts.length>=5&&ts[ts.length-1]-ts[0]<=30000)flags.push('Все '+a.length+' голосов за '+Math.max(1,Math.round((ts[ts.length-1]-ts[0])/1000))+' с');
+      const au={};a.forEach(v=>{const k=((EN[v.entry]||{}).author||'').toLowerCase();if(k)au[k]=(au[k]||0)+1});
+      const top=Object.entries(au).sort((x,y)=>y[1]-x[1])[0];
+      if(top&&top[1]/a.length>=.8)flags.push('Почти все голоса за одного автора: '+top[0]);
+      if(flags.length)rowsU.push({uid,n:a.length,flags,ids:a.map(v=>v.id)});
+    });
+    const hrs={};V.forEach(v=>{const t=tm(v);if(t){const h=Math.floor(t/3600000);hrs[h]=(hrs[h]||0)+1}});
+    const hk=Object.keys(hrs).map(Number).sort((x,y)=>x-y).slice(-72),hmax=Math.max(1,...hk.map(k=>hrs[k]));
+    const bars=hk.length?'<div class="chbars" role="img" aria-label="Голоса по часам">'+hk.map(k=>'<i style="height:'+Math.max(4,Math.round(hrs[k]/hmax*100))+'%" title="'+esc(new Date(k*3600000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+': '+hrs[k]+'"></i>').join('')+'</div><p class="text">Голоса по часам (последние '+hk.length+' ч). Показано время последнего изменения голоса.</p>':'<p class="text">Голосов пока нет.</p>';
+    const tE=rowsE.length?'<div class="ctable"><table><thead><tr><th>Карта</th><th>Голосов</th><th>Пик за 10 мин</th><th>Только за неё</th><th>Замечания</th></tr></thead><tbody>'+rowsE.map(r=>'<tr class="'+(r.flags.length?'warn':'')+'"><td>'+esc(r.name)+'</td><td>'+r.n+'</td><td>'+r.peak+' ('+pct(r.peak/r.n)+')</td><td>'+pct(r.solo)+'</td><td>'+(r.flags.map(esc).join('<br>')||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="text">Голосов пока нет.</p>';
+    const tU=rowsU.length?'<div class="ctable"><table><thead><tr><th>Аккаунт</th><th>Голосов</th><th>Замечания</th><th></th></tr></thead><tbody>'+rowsU.map((r,i)=>'<tr class="warn"><td title="'+esc(r.uid)+'">'+esc(r.uid.slice(0,8))+'…</td><td>'+r.n+'</td><td>'+r.flags.map(esc).join('<br>')+'</td><td><button class="btn ghost" data-u="'+i+'">Удалить голоса</button></td></tr>').join('')+'</tbody></table></div>':'<p class="text">Подозрительных аккаунтов нет.</p>';
+    el.innerHTML='<div class="acard"><b>Проверка голосов</b><p class="text">Всего голосов: '+V.length+'. Голосовавших аккаунтов: '+byU.size+'. Голосов на аккаунт в среднем: '+(byU.size?(V.length/byU.size).toFixed(1):'0')+'. Проголосовали только в одной номинации: '+pct(base)+'.</p><p class="text">Это подсказки, а не приговор: настоящие голоса тоже бывают пачками, например после поста автора. Решение принимаешь ты. Возраст аккаунтов виден в Firebase: Authentication, колонка «Created». Каждое обновление читает все голоса из базы.</p><div class="bar"><button class="btn" id="chr">Обновить</button></div></div>'
+      +'<div class="acard"><b>Активность по часам</b>'+bars+'</div>'
+      +'<div class="acard"><b>Карты</b><p class="text">Подсвечены карты, у которых голоса пришли резким всплеском или в основном от аккаунтов, голосовавших только за них.</p>'+tE+'</div>'
+      +'<div class="acard"><b>Аккаунты</b><p class="text">Аккаунты с четырьмя и больше голосами, у которых они подозрительно быстро поданы или идут за одного автора. Удалять голоса лучше на паузе или до «Закончить»: пока голосование открыто, человек может проголосовать снова.</p>'+tU+'<p class="text" id="chm"></p></div>';
+    $('#chr').onclick=cheat;
+    el.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{
+      const r=rowsU[+b.dataset.u];
+      if(!confirm('Удалить все голоса этого аккаунта ('+r.n+')? Это нельзя отменить.'))return;
+      b.disabled=true;let bad=0;
+      for(const id of r.ids){try{await FS.deleteDoc(ref('votes',id))}catch(err){bad++}}
+      $('#chm').textContent='Удалено голосов: '+(r.ids.length-bad)+(bad?'. Не получилось: '+bad:'.');
+      setTimeout(cheat,900);
     });
   }catch(e){denied()}
 }
@@ -356,8 +452,10 @@ async function reps(){
   const el=$('#tab');el.innerHTML='Загрузка…';
   try{
     const s=await FS.getDocs(FS.query(col('replays'),FS.orderBy('created','desc')));
-    const rr=d=>{const r=d.data();return '<div class="rrow" data-id="'+d.id+'"><img src="'+esc(r.thumb||ytThumb(r.vid))+'" alt=""><div class="rf"><input class="rt" value="'+esc(r.title)+'" aria-label="Название" placeholder="Название"><input class="ru" value="'+esc(r.url)+'" aria-label="Ссылка на YouTube" placeholder="Ссылка на YouTube"><input class="rp" value="'+esc(r.thumb||'')+'" aria-label="Ссылка на превью" placeholder="Ссылка на своё превью (пусто = с YouTube)"><p class="rm"></p><div class="bar"><button class="btn" data-a="save">Сохранить</button><button class="btn ghost" data-a="pull">Подтянуть с YouTube</button><button class="btn ghost" data-a="del">Удалить</button></div></div></div>'};
-    el.innerHTML='<div class="acard"><b>Добавить реплей</b><p><input id="nu" placeholder="Ссылка на видео YouTube"></p><p><input id="nt" placeholder="Название (если пусто, подтянется с YouTube)"></p><p class="text" id="nm"></p><button class="btn" id="na">Добавить</button></div>'
+    const eds=(await FS.getDocs(col('entries'))).docs.map(d=>({id:d.id,n:String(d.data().name||'')})).sort((x,y)=>x.n.localeCompare(y.n,'ru'));
+    const eopt=sel=>'<option value="">Без привязки к карте</option>'+eds.map(e=>'<option value="'+esc(e.id)+'"'+(e.id===sel?' selected':'')+'>'+esc(e.n)+'</option>').join('');
+    const rr=d=>{const r=d.data();return '<div class="rrow" data-id="'+d.id+'"><img src="'+esc(r.thumb||ytThumb(r.vid))+'" alt=""><div class="rf"><input class="rt" value="'+esc(r.title)+'" aria-label="Название" placeholder="Название"><input class="ru" value="'+esc(r.url)+'" aria-label="Ссылка на YouTube" placeholder="Ссылка на YouTube"><input class="rp" value="'+esc(r.thumb||'')+'" aria-label="Ссылка на превью" placeholder="Ссылка на своё превью (пусто = с YouTube)"><select class="re" aria-label="Карта">'+eopt(r.entry||'')+'</select><p class="rm"></p><div class="bar"><button class="btn" data-a="save">Сохранить</button><button class="btn ghost" data-a="pull">Подтянуть с YouTube</button><button class="btn ghost" data-a="del">Удалить</button></div></div></div>'};
+    el.innerHTML='<div class="acard"><b>Добавить реплей</b><p><input id="nu" placeholder="Ссылка на видео YouTube"></p><p><input id="nt" placeholder="Название (если пусто, подтянется с YouTube)"></p><p><select id="ne" aria-label="Карта">'+eopt('')+'</select></p><p class="text" id="nm"></p><button class="btn" id="na">Добавить</button></div>'
       +(s.docs.length?'<p class="text">Всего реплеев: '+s.docs.length+'</p>'+s.docs.map(rr).join(''):'<p class="text">Реплеев пока нет.</p>');
     $('#na').onclick=async()=>{
       const m=t=>$('#nm').textContent=t,url=$('#nu').value.trim(),vid=ytId(url);
@@ -366,7 +464,7 @@ async function reps(){
       const canon='https://www.youtube.com/watch?v='+vid;
       let title=$('#nt').value.trim().slice(0,200)||await ytTitle(canon);
       if(!title){m('Название не подтянулось. Впиши его руками и нажми "Добавить" ещё раз.');$('#na').disabled=false;return}
-      try{await FS.addDoc(col('replays'),{title,url:canon,vid,thumb:'',created:FS.serverTimestamp()});reps()}
+      try{await FS.addDoc(col('replays'),{title,url:canon,vid,thumb:'',entry:$('#ne').value||'',created:FS.serverTimestamp()});reps()}
       catch(err){m('Не получилось: '+err.message);$('#na').disabled=false}
     };
     el.querySelectorAll('.rrow [data-a]').forEach(b=>b.onclick=async()=>{
@@ -379,7 +477,7 @@ async function reps(){
       if(thumb&&!/^https?:\/\//i.test(thumb))return m('Ссылка на превью должна начинаться с http:// или https://');
       if(a==='pull'){m('Подтягиваю…');const t=await ytTitle(canon);if(!t)return m('Название не подтянулось, впиши руками.');title=t;thumb=''}
       if(!title)return m('Впиши название.');
-      try{await FS.updateDoc(ref('replays',id),{title,url:canon,vid,thumb});reps()}catch(err){m('Не получилось: '+err.message)}
+      try{await FS.updateDoc(ref('replays',id),{title,url:canon,vid,thumb,entry:r.querySelector('.re').value||''});reps()}catch(err){m('Не получилось: '+err.message)}
     });
   }catch(e){denied()}
 }
