@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=66';
+import {ready,db,auth,FS,AU} from './fb.js?v=67';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -48,7 +48,7 @@ const stageInfo=()=>{
   const now=Date.now(),day=864e5,dt=s=>new Date(s+'T00:00:00').getTime();
   const acceptEnd=dt('2026-12-20')+day,stageEnd=dt('2026-12-31')+day,voteEnd=dt('2027-01-07')+day,results=dt('2027-01-10');
   if(now<acceptEnd){const d=Math.max(0,Math.ceil((acceptEnd-now)/day));return{label:'Приём заявок',hint:d>0?`до 20 декабря · осталось ${d} ${plural(d,['день','дня','дней'])}`:'последний день',cls:'open'}}
-  if(now<stageEnd)return{label:'Этап 1 · отбор экспертов',hint:'21-31 декабря',cls:'work'};
+  if(now<stageEnd)return{label:'Этап 2 · голосование',hint:'1-7 января',cls:'vote'};
   if(now<voteEnd)return{label:'Голосование аудитории',hint:'1-7 января',cls:'vote'};
   if(now<results+day)return{label:'Подведение итогов',hint:'10 января',cls:'work'};
   return{label:'Итоги подведены',hint:'спасибо всем участникам',cls:'done'};
@@ -290,7 +290,7 @@ function setScale(v){sc=Math.min(130,Math.max(80,v));document.documentElement.st
 setScale(sc);
 const FX=true;
 
-const links=[['index.html','Главная','home'],['nominations.html','Номинации','nominations'],['replays.html','Реплеи','replays'],['apply.html','Подать заявку','apply'],['rules.html','Правила','rules']];
+const links=[['index.html','Главная','home'],['nominations.html','Голосование','nominations'],['replays.html','Реплеи','replays'],['apply.html','Подать заявку','apply'],['rules.html','Правила','rules']];
 const cur=page==='nomination'?'nominations':page==='myvotes'?'voting':page;
 document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html"><img src="favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:10px"><span>МапПремия</span></a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
 <div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
@@ -660,7 +660,7 @@ function updateHeroCta(){
 }
 const applyBg=b=>{if(typeof b!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(b))return;let e=document.querySelector('.sitebg');if(!e){e=document.createElement('div');e.className='sitebg';document.body.prepend(e)}e.style.backgroundImage='linear-gradient(#150d25aa,#150d25aa),url("'+b+'")'};
 if(ready)try{const cb=cacheGet('bg',600000);if(cb)applyBg(cb);else FS.getDoc(FS.doc(db,'settings','site')).then(s=>{const b=s.exists()&&s.data().bg;if(typeof b==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(b)){cacheSet('bg',b);applyBg(b)}}).catch(()=>{})}catch(e){}
-document.body.insertAdjacentHTML('beforeend',`<footer><div class="fcon"><span>Связь с организаторами:</span><a href="https://t.me/mdlstudio" target="_blank" rel="noopener noreferrer">Telegram · mdlstudio</a><a href="https://t.me/qwer_team" target="_blank" rel="noopener noreferrer">Telegram · qwer_team</a></div>МапПремия · Премия лучших майнкрафт карт · При поддержке КрайКарт · <a href="admin.html">Управление</a></footer><div id="timer"><i></i><b id="tl">Этап 1 · Отбор карт</b></div>`);
+document.body.insertAdjacentHTML('beforeend',`<footer><div class="fcon"><span>Связь с организаторами:</span><a href="https://t.me/mdlstudio" target="_blank" rel="noopener noreferrer">Telegram · mdlstudio</a><a href="https://t.me/qwer_team" target="_blank" rel="noopener noreferrer">Telegram · qwer_team</a></div>МапПремия · Премия лучших майнкрафт карт · При поддержке КрайКарт · <a href="admin.html">Управление</a></footer><div id="timer"><i></i><b id="tl">Этап 2 · Голосование</b></div>`);
 const tmr=$('#timer');
 const timerSet=(html,href,tip)=>{
   tmr.className='';
